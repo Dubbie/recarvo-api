@@ -43,7 +43,7 @@ class LookupDataSeeder extends Seeder
             }
         }
 
-        $fuelTypes = ['Benzin', 'Dízel', 'Elektormos', 'Hybrid', 'Plug-in Hybrid'];
+        $fuelTypes = ['Benzin', 'Dízel', 'Elektromos', 'Hybrid', 'Plug-in Hybrid'];
         foreach ($fuelTypes as $name) {
             FuelType::firstOrCreate(['slug' => Str::slug($name)], ['name' => $name]);
         }
