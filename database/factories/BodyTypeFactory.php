@@ -16,8 +16,6 @@ class BodyTypeFactory extends Factory
      */
     public function definition(): array
     {
-        return [
-            //
-        ];
+        return [];
     }
 }
