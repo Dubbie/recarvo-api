@@ -14,6 +14,12 @@ class CarModelResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return parent::toArray($request);
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'slug' => $this->slug,
+            'brand_id' => $this->brand_id,
+            'brand' => new BrandResource($this->whenLoaded('brand')),
+        ];
     }
 }

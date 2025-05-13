@@ -1,8 +1,28 @@
 <?php
 
-use Illuminate\Http\Request;
+use App\Http\Controllers\ListingController;
+use App\Http\Controllers\ReferenceDataController;
+use App\Http\Controllers\UserListingController;
 use Illuminate\Support\Facades\Route;
 
-Route::get('/user', function (Request $request) {
-    return $request->user();
-})->middleware('auth:sanctum');
+Route::apiResource('listings', ListingController::class);
+
+Route::delete('/listings/{listing}/images/{image}', [ListingController::class, 'destroyImage'])
+    ->middleware('auth:sanctum')
+    ->name('listings.images.destroy');
+
+Route::prefix('reference')->name('reference.')->group(function () {
+    Route::get('/brands', [ReferenceDataController::class, 'brands'])->name('brands');
+    Route::get('/car-models', [ReferenceDataController::class, 'carModels'])->name('car-models');
+    Route::get('/fuel-types', [ReferenceDataController::class, 'fuelTypes'])->name('fuel-types');
+    Route::get('/transmissions', [ReferenceDataController::class, 'transmissions'])->name('transmissions');
+    Route::get('/body-types', [ReferenceDataController::class, 'bodyTypes'])->name('body-types');
+    Route::get('/colors', [ReferenceDataController::class, 'colors'])->name('colors');
+    Route::get('/features', [ReferenceDataController::class, 'features'])->name('features');
+    Route::get('/all-filters', [ReferenceDataController::class, 'allFilters'])->name('all-filters'); // Consolidated
+});
+
+Route::middleware('auth:sanctum')->prefix('me')->name('me.')->group(function () {
+    Route::get('/listings', [UserListingController::class, 'index'])->name('listings.index');
+    Route::patch('/listings/{listing}/mark-sold', [UserListingController::class, 'markAsSold'])->name('listings.mark-sold');
+});

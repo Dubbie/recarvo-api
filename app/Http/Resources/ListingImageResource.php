@@ -14,6 +14,13 @@ class ListingImageResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return parent::toArray($request);
+        return [
+            'id' => $this->id,
+            'url' => $this->url,
+            'is_primary' => $this->is_primary,
+            'order' => $this->order,
+            'alt_text' => $this->alt_text,
+            'created_at' => $this->created_at->toIso8601String(),
+        ];
     }
 }

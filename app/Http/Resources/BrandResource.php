@@ -14,6 +14,12 @@ class BrandResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
-        return parent::toArray($request);
+        return [
+            'id' => $this->id,
+            'name' => $this->name,
+            'slug' => $this->slug,
+            'car_models_count' => $this->whenCounted('carModels'),
+            'car_models' => CarModelResource::collection($this->whenLoaded('carModels')),
+        ];
     }
 }

@@ -4,6 +4,7 @@ namespace App\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Facades\Auth;
 
 class ListingResource extends JsonResource
 {
@@ -14,12 +15,16 @@ class ListingResource extends JsonResource
      */
     public function toArray(Request $request): array
     {
+        /** @var \App\Models\User|null */
+        $user = Auth::user();
+
         return [
             'id' => $this->id,
             'title' => $this->title,
             'description' => $this->description,
-            'price' => $this->price, // in cents
-            'price_formatted' => $this->price_formatted, // e.g., "5,000.00"
+            'price_amount' => $this->price_amount,
+            'currency_code' => $this->currency_code,
+            'price_formatted' => $this->price_formatted,
             'year' => $this->year,
             'mileage' => $this->mileage,
             'vin' => $this->vin,
@@ -36,10 +41,11 @@ class ListingResource extends JsonResource
             'contact_phone' => $this->contact_phone,
             'contact_email' => $this->contact_email,
             'published_at' => $this->published_at?->toIso8601String(),
+            'expires_at' => $this->expires_at?->toIso8601String(),
             'created_at' => $this->created_at->toIso8601String(),
             'updated_at' => $this->updated_at->toIso8601String(),
 
-            // Relationships (loaded when present)
+            // Relationships
             'user' => new UserResource($this->whenLoaded('user')),
             'brand' => new BrandResource($this->whenLoaded('brand')),
             'car_model' => new CarModelResource($this->whenLoaded('carModel')),
@@ -50,6 +56,11 @@ class ListingResource extends JsonResource
             'interior_color' => new ColorResource($this->whenLoaded('interiorColor')),
             'images' => ListingImageResource::collection($this->whenLoaded('images')),
             'features' => FeatureResource::collection($this->whenLoaded('features')),
+
+            'can' => [
+                'update' => $user && $user->can('update', $this->resource),
+                'delete' => $user && $user->can('delete', $this->resource),
+            ],
         ];
     }
 }

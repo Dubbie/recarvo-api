@@ -1,0 +1,86 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Http\Resources\BodyTypeResource;
+use App\Http\Resources\BrandResource;
+use App\Http\Resources\CarModelResource;
+use App\Http\Resources\ColorResource;
+use App\Http\Resources\FeatureResource;
+use App\Http\Resources\FuelTypeResource;
+use App\Http\Resources\TransmissionResource;
+use App\Models\BodyType;
+use App\Models\Brand;
+use App\Models\CarModel;
+use App\Models\Color;
+use App\Models\Feature;
+use App\Models\FuelType;
+use App\Models\Transmission;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+
+class ReferenceDataController extends Controller
+{
+    public function brands(Request $request): JsonResponse
+    {
+        $query = Brand::query()->orderBy('name');
+        if ($request->boolean('with_models_count')) {
+            $query->withCount('carModels');
+        }
+        if ($request->boolean('with_models')) {
+            $query->with('carModels'); // Careful with N+1 if not paginated or limited
+        }
+        return BrandResource::collection($query->get())->response();
+    }
+
+    public function carModels(Request $request): JsonResponse
+    {
+        $query = CarModel::query()->orderBy('name');
+
+        if ($request->filled('brand_id')) {
+            $query->where('brand_id', $request->input('brand_id'));
+        }
+        if ($request->filled('brand_slug')) {
+            $query->whereHas('brand', fn($q) => $q->where('slug', $request->input('brand_slug')));
+        }
+
+        return CarModelResource::collection($query->get())->response();
+    }
+
+    public function fuelTypes(): JsonResponse
+    {
+        return FuelTypeResource::collection(FuelType::orderBy('name')->get())->response();
+    }
+
+    public function transmissions(): JsonResponse
+    {
+        return TransmissionResource::collection(Transmission::orderBy('name')->get())->response();
+    }
+
+    public function bodyTypes(): JsonResponse
+    {
+        return BodyTypeResource::collection(BodyType::orderBy('name')->get())->response();
+    }
+
+    public function colors(): JsonResponse
+    {
+        return ColorResource::collection(Color::orderBy('name')->get())->response();
+    }
+
+    public function features(): JsonResponse
+    {
+        return FeatureResource::collection(Feature::orderBy('name')->get())->response();
+    }
+
+    // A consolidated endpoint for common dropdowns (less HTTP requests for frontend)
+    public function allFilters(): JsonResponse
+    {
+        return response()->json([
+            'brands' => BrandResource::collection(Brand::orderBy('name')->get()),
+            'fuel_types' => FuelTypeResource::collection(FuelType::orderBy('name')->get()),
+            'transmissions' => TransmissionResource::collection(Transmission::orderBy('name')->get()),
+            'body_types' => BodyTypeResource::collection(BodyType::orderBy('name')->get()),
+            'features' => FeatureResource::collection(Feature::orderBy('name')->get()),
+        ]);
+    }
+}
