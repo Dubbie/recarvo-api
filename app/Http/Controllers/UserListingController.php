@@ -21,6 +21,7 @@ class UserListingController extends Controller
                 'brand:id,name,slug',
                 'carModel:id,name,slug,brand_id',
                 'images' => fn($q) => $q->orderBy('order')->orderBy('is_primary', 'desc'),
+                'user:id,name,email',
             ])
             ->orderBy('created_at', 'desc'); // Default sort
 
@@ -32,10 +33,7 @@ class UserListingController extends Controller
             $query->whereNotIn('status', ['sold', 'expired']);
         }
 
-        // Add other relevant sorts or filters if needed for "my listings" page
-
         $listings = $query->paginate($request->input('per_page', 10));
-
         return ListingResource::collection($listings)->response();
     }
 

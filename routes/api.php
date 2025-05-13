@@ -1,11 +1,19 @@
 <?php
 
+use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\ListingController;
 use App\Http\Controllers\ReferenceDataController;
 use App\Http\Controllers\UserListingController;
 use Illuminate\Support\Facades\Route;
 
 Route::apiResource('listings', ListingController::class);
+
+Route::prefix('auth')->name('auth.')->group(function () {
+    Route::post('/register', [AuthController::class, 'register'])->name('register');
+    Route::post('/login', [AuthController::class, 'login'])->name('login');
+    Route::post('/logout', [AuthController::class, 'logout'])->middleware('auth:sanctum')->name('logout');
+    Route::get('/user', [AuthController::class, 'user'])->middleware('auth:sanctum')->name('user');
+});
 
 Route::delete('/listings/{listing}/images/{image}', [ListingController::class, 'destroyImage'])
     ->middleware('auth:sanctum')

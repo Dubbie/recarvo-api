@@ -10,9 +10,11 @@ use App\Models\ListingImage;
 use App\Services\ListingService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Routing\Controllers\HasMiddleware;
+use Illuminate\Routing\Controllers\Middleware;
 use Illuminate\Support\Facades\Gate;
 
-class ListingController extends Controller
+class ListingController extends Controller implements HasMiddleware
 {
     protected ListingService $listingService;
 
@@ -110,5 +112,12 @@ class ListingController extends Controller
         }
 
         return response()->json(['message' => 'Image deleted successfully.'], 200);
+    }
+
+    public static function middleware(): array
+    {
+        return [
+            new Middleware('auth:sanctum', only: ['store', 'update', 'destroy']),
+        ];
     }
 }
