@@ -36,5 +36,11 @@ class Brand extends Model
                 $brand->slug = Str::slug($brand->name);
             }
         });
+
+        static::updating(function ($brand) {
+            if ($brand->isDirty('name') && empty($brand->slug)) {
+                $brand->slug = Str::slug($brand->name);
+            }
+        });
     }
 }

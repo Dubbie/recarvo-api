@@ -16,7 +16,8 @@ return new class extends Migration
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->string('title');
             $table->text('description')->nullable();
-            $table->unsignedBigInteger('price'); // Store in cents to avoid float issues
+            $table->unsignedBigInteger('price_amount');
+            $table->char('currency_code', 3)->default('HUF'); //ISO 4217 currency code
             $table->year('year');
             $table->unsignedInteger('mileage');
             $table->string('vin')->unique()->nullable();

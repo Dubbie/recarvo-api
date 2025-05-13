@@ -38,5 +38,11 @@ class CarModel extends Model
                 $carModel->slug = Str::slug($carModel->name);
             }
         });
+
+        static::updating(function ($carModel) {
+            if ($carModel->isDirty('name') && empty($carModel->slug)) {
+                $carModel->slug = Str::slug($carModel->name);
+            }
+        });
     }
 }

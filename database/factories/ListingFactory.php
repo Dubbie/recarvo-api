@@ -23,11 +23,23 @@ class ListingFactory extends Factory
      */
     public function definition(): array
     {
+        $currencies = [ // Define supported currencies and typical price ranges (in smallest unit)
+            'USD' => ['min' => 500000, 'max' => 10000000],   // $5,000.00 to $100,000.00
+            'EUR' => ['min' => 450000, 'max' => 9000000],    // €4,500.00 to €90,000.00
+            'HUF' => ['min' => 200000, 'max' => 90000000], // 1,500,000 HUF to 30,000,000 HUF (as integers)
+        ];
+        $selectedCurrency = $this->faker->randomElement(array_keys($currencies));
+        $priceAmount = $this->faker->numberBetween(
+            $currencies[$selectedCurrency]['min'],
+            $currencies[$selectedCurrency]['max']
+        );
+
         return [
             'user_id' => User::factory(),
             'title' => $this->faker->sentence(5),
             'description' => $this->faker->paragraphs(3, true),
-            'price' => $this->faker->numberBetween(500000, 10000000), // In cents ($5k to $100k)
+            'price_amount' => $priceAmount,
+            'currency_code' => $selectedCurrency,
             'year' => $this->faker->numberBetween(2000, now()->year),
             'mileage' => $this->faker->numberBetween(1000, 200000),
             'vin' => $this->faker->unique()->bothify('?#?#?#?#?#?#?#?#?'), // Simple VIN

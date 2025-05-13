@@ -32,9 +32,14 @@ class Color extends Model
     protected static function boot()
     {
         parent::boot();
-        static::creating(function ($color) {
-            if (empty($color->slug)) {
-                $color->slug = Str::slug($color->name);
+        static::creating(function ($model) {
+            if (empty($model->slug)) {
+                $model->slug = Str::slug($model->name);
+            }
+        });
+        static::updating(function ($model) {
+            if ($model->isDirty('name') && empty($model->slug)) {
+                $model->slug = Str::slug($model->name);
             }
         });
     }

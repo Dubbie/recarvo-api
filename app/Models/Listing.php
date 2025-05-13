@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\App;
+use NumberFormatter;
 
 class Listing extends Model
 {
@@ -18,7 +20,8 @@ class Listing extends Model
         'user_id',
         'title',
         'description',
-        'price',
+        'price_amount',
+        'currency_code',
         'year',
         'mileage',
         'vin',
@@ -46,7 +49,7 @@ class Listing extends Model
     ];
 
     protected $casts = [
-        'price' => 'integer', // Will be handled as cents
+        'price_amount' => 'integer', // Will be handled as cents
         'year' => 'integer',
         'mileage' => 'integer',
         'horsepower' => 'integer',
@@ -68,7 +71,7 @@ class Listing extends Model
         return $this->belongsTo(Brand::class);
     }
 
-    public function carModel(): BelongsTo // Renamed from model() to avoid conflict
+    public function carModel(): BelongsTo
     {
         return $this->belongsTo(CarModel::class);
     }
@@ -108,21 +111,42 @@ class Listing extends Model
         return $this->belongsToMany(Feature::class, 'feature_listing');
     }
 
-    // Accessor for price (to display in dollars/euros)
-    public function getPriceFormattedAttribute(): string
+    /**
+     * Accessor for formatted price.
+     */
+    public function getPriceFormattedAttribute(): ?string
     {
-        return number_format($this->price / 100, 2);
+        if (is_null($this->price_amount) || is_null($this->currency_code)) {
+            return null;
+        }
+
+        $divisor = 100;
+        $decimals = 2;
+
+        // Example: Adjust for HUF if price_amount stores Forints directly
+        if ($this->currency_code === 'HUF') {
+            $divisor = 1;
+            $decimals = 0;
+        }
+
+        try {
+            $formatter = new NumberFormatter(App::getLocale(), NumberFormatter::CURRENCY);
+            return $formatter->formatCurrency($this->price_amount / $divisor, $this->currency_code);
+        } catch (\Exception $e) {
+            return number_format($this->price_amount / $divisor, $decimals) . ' ' . $this->currency_code;
+        }
     }
 
-    // Mutator for price (to store in cents)
-    public function setPriceAttribute($value)
-    {
-        $this->attributes['price'] = is_numeric($value) ? $value * 100 : null;
-    }
-
-    // Scope for active listings
+    /**
+     * Scope a query to only include active listings.
+     */
     public function scopeActive(Builder $query): Builder
     {
-        return $query->where('status', 'available')->whereNotNull('published_at')->where('published_at', '<=', now());
+        return $query->where('status', 'available')
+            ->whereNotNull('published_at')
+            ->where('published_at', '<=', now())
+            ->where(function ($q) {
+                $q->whereNull('expires_at')->orWhere('expires_at', '>', now());
+            });
     }
 }
