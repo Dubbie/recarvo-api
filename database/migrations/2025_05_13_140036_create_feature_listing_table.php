@@ -12,8 +12,9 @@ return new class extends Migration
     public function up(): void
     {
         Schema::create('feature_listing', function (Blueprint $table) {
-            $table->id();
-            $table->timestamps();
+            $table->foreignId('listing_id')->constrained()->onDelete('cascade');
+            $table->foreignId('feature_id')->constrained()->onDelete('cascade');
+            $table->primary(['listing_id', 'feature_id']);
         });
     }
 

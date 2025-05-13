@@ -13,6 +13,11 @@ return new class extends Migration
     {
         Schema::create('listing_images', function (Blueprint $table) {
             $table->id();
+            $table->foreignId('listing_id')->constrained()->cascadeOnDelete();
+            $table->string('image_path');
+            $table->boolean('is_primary')->default(false);
+            $table->unsignedSmallInteger('order')->default(0);
+            $table->string('alt_text')->nullable();
             $table->timestamps();
         });
     }
