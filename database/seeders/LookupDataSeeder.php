@@ -28,7 +28,7 @@ class LookupDataSeeder extends Seeder
             'Toyota' => ['Camry', 'Corolla', 'RAV4', 'Highlander', 'Tacoma'],
             'Honda' => ['Civic', 'Accord', 'CR-V', 'Pilot', 'Odyssey'],
             'Ford' => ['F-150', 'Explorer', 'Escape', 'Mustang', 'Focus'],
-            'BMW' => ['3 Series', '5 Series', '7 Series', 'X5', 'X6'],
+            'BMW' => ['3-as széria', '5-ös széria', '7-es széria', 'X5', 'X6'],
             'Mercedes-Benz' => ['C-Class', 'E-Class', 'G-Class', 'S-Class', 'GLC'],
         ];
         foreach ($modelsData as $brandName => $models) {
@@ -43,34 +43,51 @@ class LookupDataSeeder extends Seeder
             }
         }
 
-        $fuelTypes = ['Petrol', 'Diesel', 'Electric', 'Hybrid', 'Plug-in Hybrid'];
+        $fuelTypes = ['Benzin', 'Dízel', 'Elektormos', 'Hybrid', 'Plug-in Hybrid'];
         foreach ($fuelTypes as $name) {
             FuelType::firstOrCreate(['slug' => Str::slug($name)], ['name' => $name]);
         }
 
-        $transmissions = ['Manual', 'Automatic', 'CVT', 'Semi-Automatic'];
+        $transmissions = ['Manuális', 'Automata', 'CVT', 'Semi-Automatic'];
         foreach ($transmissions as $name) {
             Transmission::firstOrCreate(['slug' => Str::slug($name)], ['name' => $name]);
         }
 
-        $bodyTypes = ['Sedan', 'SUV', 'Hatchback', 'Coupe', 'Convertible', 'Minivan', 'Pickup Truck'];
+        $bodyTypes = [
+            'Buggy',
+            'Cabrio',
+            'Coupe',
+            'Egyterű',
+            'Ferdehátú',
+            'Hot rod',
+            'Kisbusz',
+            'Kombi',
+            'Lépcsőshátú',
+            'Mopedautó',
+            'Pickup',
+            'Sedan',
+            'Sport',
+            'Terepjáró',
+            'Városi terepjáró (crossover)',
+            'Egyéb'
+        ];
         foreach ($bodyTypes as $name) {
             BodyType::firstOrCreate(['slug' => Str::slug($name)], ['name' => $name]);
         }
 
         $colors = [
-            ['name' => 'Black', 'hex' => '#000000'],
-            ['name' => 'White', 'hex' => '#FFFFFF'],
-            ['name' => 'Silver', 'hex' => '#C0C0C0'],
-            ['name' => 'Gray', 'hex' => '#808080'],
-            ['name' => 'Red', 'hex' => '#FF0000'],
-            ['name' => 'Blue', 'hex' => '#0000FF'],
+            ['name' => 'Fekete', 'hex' => '#000000'],
+            ['name' => 'Fehér', 'hex' => '#FFFFFF'],
+            ['name' => 'Ezüst', 'hex' => '#C0C0C0'],
+            ['name' => 'Szürke', 'hex' => '#808080'],
+            ['name' => 'Piros', 'hex' => '#FF0000'],
+            ['name' => 'Kék', 'hex' => '#0000FF'],
         ];
         foreach ($colors as $color) {
             Color::firstOrCreate(['slug' => Str::slug($color['name'])], ['name' => $color['name'], 'hex_code' => $color['hex']]);
         }
 
-        $features = ['Sunroof', 'Moonroof', 'Leather Seats', 'Heated Seats', 'GPS Navigation', 'Bluetooth', 'Backup Camera', 'Alloy Wheels', 'Cruise Control', 'Parking Sensors'];
+        $features = ['Tolótető (napfénytető)', 'Bőr ülések', 'Fűthető ülések', 'GPS Navigáció', 'Bluetooth', 'Tolató kamera', 'Alufelni', 'Tempomat', 'Parkradar'];
         foreach ($features as $name) {
             Feature::firstOrCreate(['slug' => Str::slug($name)], ['name' => $name]);
         }
