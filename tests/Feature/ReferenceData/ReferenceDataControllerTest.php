@@ -21,6 +21,7 @@ class ReferenceDataControllerTest extends TestCase
         parent::setUp();
         // Seed lookup data for these tests if not done globally or by other means
         $this->artisan('db:seed', ['--class' => 'LookupDataSeeder']);
+        $this->artisan('db:seed', ['--class' => 'FeatureSystemSeeder']);
     }
 
     public function test_can_fetch_brands(): void
@@ -113,15 +114,6 @@ class ReferenceDataControllerTest extends TestCase
             ->assertJsonStructure(['data' => [['id', 'name', 'slug', 'hex_code']]]);
     }
 
-    public function test_can_fetch_features(): void
-    {
-        Feature::factory()->count(3)->create();
-        $response = $this->getJson(route('reference.features'));
-        $response->assertStatus(200)
-            ->assertJsonCount(Feature::count(), 'data')
-            ->assertJsonStructure(['data' => [['id', 'name', 'slug']]]);
-    }
-
     public function test_can_fetch_all_filters_consolidated(): void
     {
         $response = $this->getJson(route('reference.all-filters'));
@@ -131,7 +123,42 @@ class ReferenceDataControllerTest extends TestCase
                 'fuel_types' => [['id', 'name']],
                 'transmissions' => [['id', 'name']],
                 'body_types' => [['id', 'name']],
-                'features' => [['id', 'name']],
             ]);
+    }
+
+    public function test_can_fetch_feature_definitions(): void
+    {
+        $response = $this->getJson(route('reference.feature-definitions'));
+
+        $response->assertStatus(200)
+            ->assertJsonStructure([
+                'data' => [
+                    '*' => [
+                        'id',
+                        'name',
+                        'slug',
+                        'parent_id',
+                        'features' => [
+                            '*' => [
+                                'id',
+                                'name',
+                                'slug',
+                                'value_type',
+                                'options' => [
+                                    '*' => [
+                                        'id',
+                                        'value',
+                                        'label',
+                                    ]
+                                ]
+                            ]
+                        ],
+                        'children_categories' => []
+                    ]
+                ]
+            ]);
+
+        $response->assertJsonFragment(['slug' => 'cruise-control-type']);
+        $response->assertJsonFragment(['value' => 'adaptive', 'label' => 'Adaptive Cruise Control']);
     }
 }

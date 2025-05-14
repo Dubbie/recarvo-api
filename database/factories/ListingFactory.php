@@ -7,7 +7,10 @@ use App\Models\Brand;
 use App\Models\CarModel;
 use App\Models\Color;
 use App\Models\DriveType;
+use App\Models\Feature;
 use App\Models\FuelType;
+use App\Models\Listing;
+use App\Models\ListingFeatureValue;
 use App\Models\Transmission;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
@@ -94,5 +97,48 @@ class ListingFactory extends Factory
             'interior_color_id' => Color::inRandomOrder()->first()?->id ?? Color::factory(),
             'published_at' => $this->faker->optional(0.8)->dateTimeThisYear(), // 80% chance to be published
         ];
+    }
+
+    public function withRandomFeatures(int $count = 5): Factory
+    {
+        return $this->afterCreating(function (Listing $listing) use ($count) {
+            $features = Feature::inRandomOrder()->limit($count)->get();
+            foreach ($features as $feature) {
+                $valueData = ['listing_id' => $listing->id, 'feature_id' => $feature->id];
+                switch ($feature->value_type) {
+                    case 'boolean':
+                        $valueData['boolean_value'] = $this->faker->boolean;
+                        break;
+                    case 'text':
+                        $valueData['text_value'] = $this->faker->words(3, true);
+                        break;
+                    case 'number':
+                        $valueData['text_value'] = $this->faker->numberBetween(1, 1000);
+                        break;
+                    case 'date':
+                        $valueData['text_value'] = $this->faker->date();
+                        break;
+                    case 'select_single':
+                        $option = $feature->options()->inRandomOrder()->first();
+                        if ($option) $valueData['selected_option_id'] = $option->id;
+                        // else: no options for this feature, skip or create one
+                        break;
+                    // select_multiple will be handled by ListingFeatureValueFactory's configure method
+                    // if we use ListingFeatureValue::factory()->create() for each.
+                    // Or, more directly here:
+                    case 'select_multiple':
+                        // Create the base ListingFeatureValue, then attach options
+                        $listingFeatureValue = ListingFeatureValue::create($valueData);
+                        $optionsToAttach = $feature->options()->inRandomOrder()->limit($this->faker->numberBetween(1, $feature->options()->count() > 0 ? min(3, $feature->options()->count()) : 0))->pluck('id');
+                        if ($optionsToAttach->isNotEmpty()) {
+                            $listingFeatureValue->multipleSelectedOptions()->attach($optionsToAttach);
+                        }
+                        continue 2; // Skip the generic ListingFeatureValue::create at the end of loop for this type
+                }
+                if ($feature->value_type !== 'select_multiple') { // Avoid double creation for multi-select
+                    ListingFeatureValue::create($valueData);
+                }
+            }
+        });
     }
 }

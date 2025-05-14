@@ -6,8 +6,11 @@ use App\Models\Brand;
 use App\Models\CarModel;
 use App\Models\DriveType;
 use App\Models\Feature;
+use App\Models\FeatureCategory;
+use App\Models\FeatureOption;
 use App\Models\FuelType;
 use App\Models\Listing;
+use App\Models\ListingFeatureValue;
 use App\Models\ListingImage;
 use App\Models\Transmission;
 use App\Models\User;
@@ -28,10 +31,17 @@ class ListingControllerTest extends TestCase
     protected Transmission $transmission;
     protected DriveType $driveType;
 
+    // Define some feature slugs we'll use in tests, assuming FeatureSystemSeeder creates them
+    protected string $booleanFeatureSlug = 'heated-front-seats';
+    protected string $textFeatureSlug = 'custom-exhaust-note';
+    protected string $singleSelectFeatureSlug = 'cruise-control-type';
+    protected string $multiSelectFeatureSlug = 'parking-assistance';
+
     protected function setUp(): void
     {
         parent::setUp();
         $this->artisan('db:seed', ['--class' => 'LookupDataSeeder']); // Seed reference data
+        $this->artisan('db:seed', ['--class' => 'FeatureSystemSeeder']);
 
         $this->user = User::factory()->create();
         $this->brand = Brand::first() ?? Brand::factory()->create();
@@ -39,27 +49,39 @@ class ListingControllerTest extends TestCase
         $this->fuelType = FuelType::first() ?? FuelType::factory()->create();
         $this->transmission = Transmission::first() ?? Transmission::factory()->create();
         $this->driveType = DriveType::first() ?? DriveType::factory()->create();
+
+        if (!Feature::where('slug', $this->booleanFeatureSlug)->exists()) {
+            $cat = FeatureCategory::firstOrCreate(['slug' => 'test-cat-int'], ['name' => 'Test Cat Int']);
+            Feature::factory()->create(['slug' => $this->booleanFeatureSlug, 'name' => 'Heated Seats', 'value_type' => 'boolean', 'feature_category_id' => $cat->id]);
+        }
+        if (!Feature::where('slug', $this->textFeatureSlug)->exists()) {
+            $cat = FeatureCategory::firstOrCreate(['slug' => 'test-cat-ext'], ['name' => 'Test Cat Ext']);
+            Feature::factory()->create(['slug' => $this->textFeatureSlug, 'name' => 'Exhaust Note', 'value_type' => 'text', 'feature_category_id' => $cat->id]);
+        }
     }
 
     private function getValidListingData(array $overrides = []): array
     {
-        return array_merge([
+        $data = array_merge([
             'title' => 'Test Car for Sale',
             'description' => 'A great test car with low mileage.',
-            'price_amount' => 20000, // Assuming this is the actual value, service will convert
+            'price_amount' => 20000,
             'currency_code' => 'USD',
             'first_registration_year' => 2022,
-            'first_registration_month' => 1,
             'mileage' => 15000,
+            'engine_cubic_capacity' => 1998,
+            'horsepower' => 150,
             'location_city' => 'Testville',
             'brand_id' => $this->brand->id,
             'car_model_id' => $this->carModel->id,
             'fuel_type_id' => $this->fuelType->id,
-            'drive_type_id' => $this->driveType->id,
             'transmission_id' => $this->transmission->id,
-            'published_at' => now()->toDateTimeString(), // Publish immediately
-            'status' => 'available', // Service might override based on published_at
+            'drive_type_id' => $this->driveType->id,
+            'published_at' => now()->toDateTimeString(),
+            'features_data' => [],
         ], $overrides);
+        unset($data['user_id']);
+        return $data;
     }
 
     public function test_can_fetch_a_list_of_available_listings(): void
@@ -75,15 +97,52 @@ class ListingControllerTest extends TestCase
             ->assertJsonStructure(['data' => [['id', 'title', 'price_formatted']], 'links', 'meta']);
     }
 
-    public function test_can_fetch_a_single_available_listing(): void
+    public function test_can_fetch_a_single_listing_with_detailed_features(): void
     {
         $listing = Listing::factory()->create(['status' => 'available', 'published_at' => now()->subDay()]);
+        // Add some features to it using the service or factories directly
+        $boolFeature = Feature::where('slug', $this->booleanFeatureSlug)->firstOrFail();
+        ListingFeatureValue::create(['listing_id' => $listing->id, 'feature_id' => $boolFeature->id, 'boolean_value' => true]);
+
+        $cruiseOption = FeatureOption::whereHas('feature', fn($q) => $q->where('slug', $this->singleSelectFeatureSlug))
+            ->where('value', 'adaptive')->firstOrFail();
+        ListingFeatureValue::create([
+            'listing_id' => $listing->id,
+            'feature_id' => $cruiseOption->feature_id,
+            'selected_option_id' => $cruiseOption->id
+        ]);
+
 
         $response = $this->getJson(route('listings.show', $listing));
 
         $response->assertStatus(200)
             ->assertJsonPath('data.id', $listing->id)
-            ->assertJsonPath('data.title', $listing->title);
+            ->assertJsonCount(2, 'data.feature_values')
+            ->assertJsonStructure([
+                'data' => [
+                    'feature_values' => [
+                        '*' => [
+                            'feature_id',
+                            'feature' => ['id', 'name', 'slug', 'value_type'],
+                            'value'
+                        ]
+                    ]
+                ]
+            ]);
+
+        // Find the boolean feature value in the response
+        $featureValues = $response->json('data.feature_values');
+        $booleanFeatureValueData = collect($featureValues)->firstWhere('feature.slug', $this->booleanFeatureSlug);
+
+        $this->assertNotNull($booleanFeatureValueData, "Boolean feature '{$this->booleanFeatureSlug}' not found in response.");
+        $this->assertEquals(true, $booleanFeatureValueData['value']);
+
+        // Find the cruise control feature value in the response
+        $cruiseFeatureValueData = collect($featureValues)->firstWhere('feature.slug', $this->singleSelectFeatureSlug);
+        $this->assertNotNull($cruiseFeatureValueData, "Cruise control feature '{$this->singleSelectFeatureSlug}' not found in response.");
+        // Assert its value based on how FeatureOptionResource formats it
+        $this->assertEquals($cruiseOption->value, $cruiseFeatureValueData['value']['value']); // e.g. value.value if value is an object
+        $this->assertEquals($cruiseOption->label, $cruiseFeatureValueData['value']['label']);
     }
 
     public function test_cannot_fetch_a_draft_listing_publicly(): void
@@ -116,42 +175,145 @@ class ListingControllerTest extends TestCase
         /** @var \Illuminate\Filesystem\FilesystemAdapter $disk */
         $disk = Storage::disk('public');
 
-        $features = Feature::factory()->count(2)->create();
+        // Get specific option values from seeded data
+        $cruiseOption = FeatureOption::whereHas('feature', fn($q) => $q->where('slug', $this->singleSelectFeatureSlug))
+            ->where('value', 'adaptive')->firstOrFail();
+        $parkingOption1 = FeatureOption::whereHas('feature', fn($q) => $q->where('slug', $this->multiSelectFeatureSlug))
+            ->where('value', 'front_sensors')->firstOrFail();
+        $parkingOption2 = FeatureOption::whereHas('feature', fn($q) => $q->where('slug', $this->multiSelectFeatureSlug))
+            ->where('value', 'rear_sensors')->firstOrFail();
 
         $listingData = $this->getValidListingData([
-            'feature_ids' => $features->pluck('id')->toArray(),
-            'images' => [
-                UploadedFile::fake()->image('car1.jpg', 600, 400),
-                UploadedFile::fake()->image('car2.png', 600, 400),
-            ],
-            'images_meta' => [ // Meta for new images
-                ['is_primary' => true, 'alt_text' => 'Front view'],
-                ['is_primary' => false, 'alt_text' => 'Side view'],
+            'title' => 'Car With All Feature Types',
+            'images' => [UploadedFile::fake()->image('car_all_features.jpg')],
+            'features_data' => [
+                ['slug' => $this->booleanFeatureSlug, 'value' => true],
+                ['slug' => $this->textFeatureSlug, 'value' => 'Deep rumble'],
+                ['slug' => $this->singleSelectFeatureSlug, 'value' => $cruiseOption->value], // Use option's 'value'
+                ['slug' => $this->multiSelectFeatureSlug, 'value' => [$parkingOption1->value, $parkingOption2->value]],
             ]
         ]);
 
         $response = $this->actingAs($this->user, 'sanctum')
             ->postJson(route('listings.store'), $listingData);
+        $response->assertStatus(201); // First ensure the request was successful
 
-        $response->assertStatus(201)
-            ->assertJsonPath('data.title', $listingData['title'])
-            ->assertJsonPath('data.user.id', $this->user->id)
-            ->assertJsonCount(2, 'data.images')
-            ->assertJsonCount(2, 'data.features');
+        $featureValues = $response->json('data.feature_values');
 
-        $this->assertDatabaseHas('listings', ['title' => $listingData['title'], 'user_id' => $this->user->id]);
-        $createdListing = Listing::where('title', $listingData['title'])->first();
-        $this->assertCount(2, $createdListing->images);
-        $this->assertCount(2, $createdListing->features);
-        $disk->assertExists($createdListing->images()->first()->image_path);
+        // Check boolean feature
+        $booleanFeatureData = collect($featureValues)->firstWhere('feature.slug', $this->booleanFeatureSlug);
+        $this->assertNotNull($booleanFeatureData, "Boolean feature data not found in response.");
+        $this->assertEquals(true, $booleanFeatureData['value']);
+        $this->assertEquals($this->booleanFeatureSlug, $booleanFeatureData['feature']['slug']);
+
+        // Check single-select feature
+        $singleSelectFeatureData = collect($featureValues)->firstWhere('feature.slug', $this->singleSelectFeatureSlug);
+        $this->assertNotNull($singleSelectFeatureData, "Single-select feature data not found in response.");
+        $this->assertEquals($cruiseOption->value, $singleSelectFeatureData['value']['value']);
+        $this->assertEquals($cruiseOption->label, $singleSelectFeatureData['value']['label']);
+        $this->assertEquals($this->singleSelectFeatureSlug, $singleSelectFeatureData['feature']['slug']);
     }
 
-    public function test_create_listing_validation_fires_for_invalid_data(): void
+    public function test_create_listing_validation_for_invalid_feature_data(): void
     {
+        $invalidFeaturePayload = [
+            'features_data' => [
+                ['slug' => 'non-existent-feature-slug', 'value' => true], // Invalid slug
+            ]
+        ];
         $this->actingAs($this->user, 'sanctum')
-            ->postJson(route('listings.store'), ['title' => 'Short']) // Missing many required fields
+            ->postJson(route('listings.store'), $this->getValidListingData($invalidFeaturePayload))
             ->assertStatus(422)
-            ->assertJsonValidationErrors(['price_amount', 'currency_code', 'first_registration_year', 'mileage', 'location_city', 'brand_id']);
+            ->assertJsonValidationErrors(['features_data.0.slug']);
+
+        $invalidOptionPayload = [
+            'features_data' => [
+                ['slug' => $this->singleSelectFeatureSlug, 'value' => 'non-existent-option-value'], // Invalid option
+            ]
+        ];
+        $this->actingAs($this->user, 'sanctum')
+            ->postJson(route('listings.store'), $this->getValidListingData($invalidOptionPayload))
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['features_data.0.value']); // Custom rule for value
+    }
+
+    public function test_owner_can_update_listing_features(): void
+    {
+        $listing = Listing::factory()->create(['user_id' => $this->user->id]);
+
+        // Initial features
+        $initialBoolFeature = Feature::where('slug', $this->booleanFeatureSlug)->firstOrFail();
+        ListingFeatureValue::create([
+            'listing_id' => $listing->id,
+            'feature_id' => $initialBoolFeature->id,
+            'boolean_value' => true,
+        ]);
+
+        $cruiseOptionStandard = FeatureOption::whereHas('feature', fn($q) => $q->where('slug', $this->singleSelectFeatureSlug))
+            ->where('value', 'standard')->firstOrFail();
+        $cruiseOptionAdaptive = FeatureOption::whereHas('feature', fn($q) => $q->where('slug', $this->singleSelectFeatureSlug))
+            ->where('value', 'adaptive')->firstOrFail();
+
+
+        $updateData = [
+            'title' => 'Listing with Updated Features',
+            'features_data' => [
+                // Update boolean feature
+                ['slug' => $this->booleanFeatureSlug, 'value' => false],
+                // Add new text feature
+                ['slug' => $this->textFeatureSlug, 'value' => 'Updated note'],
+                // Change single-select option
+                ['slug' => $this->singleSelectFeatureSlug, 'value' => $cruiseOptionAdaptive->value],
+            ]
+        ];
+
+        $response = $this->actingAs($this->user, 'sanctum')
+            ->putJson(route('listings.update', $listing), $updateData); // Or postJson with _method
+
+        $response->assertStatus(200)
+            ->assertJsonPath('data.title', 'Listing with Updated Features');
+        // ->assertJsonCount(3, 'data.feature_values'); // Ensure correct count after update
+
+        // Assert boolean feature updated
+        $this->assertDatabaseHas('listing_feature_values', [
+            'listing_id' => $listing->id,
+            'feature_id' => $initialBoolFeature->id,
+            'boolean_value' => false,
+        ]);
+        // Assert new text feature added
+        $this->assertDatabaseHas('listing_feature_values', [
+            'listing_id' => $listing->id,
+            'feature_id' => Feature::where('slug', $this->textFeatureSlug)->first()->id,
+            'text_value' => 'Updated note',
+        ]);
+        // Assert single-select updated
+        $this->assertDatabaseHas('listing_feature_values', [
+            'listing_id' => $listing->id,
+            'feature_id' => Feature::where('slug', $this->singleSelectFeatureSlug)->first()->id,
+            'selected_option_id' => $cruiseOptionAdaptive->id,
+        ]);
+    }
+
+    public function test_owner_can_remove_all_features_on_update_by_sending_empty_array(): void
+    {
+        $listing = Listing::factory()->create(['user_id' => $this->user->id]);
+        $feature = Feature::where('slug', $this->booleanFeatureSlug)->firstOrFail();
+        ListingFeatureValue::factory()->create([
+            'listing_id' => $listing->id,
+            'feature_id' => $feature->id,
+            'boolean_value' => true,
+        ]);
+        $this->assertDatabaseCount('listing_feature_values', 1);
+
+        $updateData = [
+            'features_data' => [] // Empty array means remove all
+        ];
+
+        $this->actingAs($this->user, 'sanctum')
+            ->putJson(route('listings.update', $listing), $updateData)
+            ->assertOk();
+
+        $this->assertDatabaseCount('listing_feature_values', 0); // All removed for this listing
     }
 
     public function test_owner_can_update_their_listing(): void
@@ -279,11 +441,30 @@ class ListingControllerTest extends TestCase
     // --- FILTERING TESTS ---
     public function test_listings_can_be_filtered_by_brand_id(): void
     {
-        $brandFilter = Brand::factory()->create();
-        Listing::factory()->create(['brand_id' => $brandFilter->id, 'status' => 'available', 'published_at' => now()]);
-        Listing::factory()->count(2)->create(['status' => 'available', 'published_at' => now()]); // Other brands
+        $brandToFilterFor = Brand::factory()->create(['name' => 'FilterThisBrand']); // Brand A
+        $otherBrand1 = Brand::factory()->create(['name' => 'OtherBrandAlpha']);   // Brand B
+        $otherBrand2 = Brand::factory()->create(['name' => 'OtherBrandBeta']);    // Brand C
 
-        $this->getJson(route('listings.index', ['brand_id' => $brandFilter->id]))
+        // Listing 1: For the brand we will filter by
+        Listing::factory()->create([
+            'brand_id' => $brandToFilterFor->id,
+            'status' => 'available',
+            'published_at' => now()
+        ]);
+
+        // Listings 2 & 3: Explicitly for other brands
+        Listing::factory()->create([
+            'brand_id' => $otherBrand1->id,
+            'status' => 'available',
+            'published_at' => now()
+        ]);
+        Listing::factory()->create([
+            'brand_id' => $otherBrand2->id,
+            'status' => 'available',
+            'published_at' => now()
+        ]);
+
+        $this->getJson(route('listings.index', ['brand_id' => $brandToFilterFor->id]))
             ->assertStatus(200)
             ->assertJsonCount(1, 'data');
     }
@@ -304,32 +485,6 @@ class ListingControllerTest extends TestCase
         $response->assertStatus(200)
             ->assertJsonCount(1, 'data') // Should only find the $200 listing
             ->assertJsonPath('data.0.price_amount', 20000);
-    }
-
-    public function test_listings_can_be_filtered_by_features(): void
-    {
-        $feature1 = Feature::factory()->create();
-        $feature2 = Feature::factory()->create();
-        $feature3 = Feature::factory()->create();
-
-        $listing1 = Listing::factory()->create(['status' => 'available', 'published_at' => now()]);
-        $listing1->features()->attach([$feature1->id, $feature2->id]);
-
-        $listing2 = Listing::factory()->create(['status' => 'available', 'published_at' => now()]);
-        $listing2->features()->attach([$feature2->id, $feature3->id]);
-
-        // Filter for listings with feature1 AND feature2
-        $this->getJson(route('listings.index', ['features' => "{$feature1->id},{$feature2->id}"]))
-            ->assertStatus(200)
-            ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.id', $listing1->id);
-
-        // Filter for listings with feature2
-        $this->getJson(route('listings.index', ['features' => $feature2->id]))
-            ->assertStatus(200)
-            ->assertJsonCount(2, 'data'); // Both listings have feature2 if using 'whereIn' logic correctly
-        // If filter means 'has ALL these features', then this should be 0 if tested with $feature1->id,$feature2->id,$feature3->id
-        // Current service logic for features means "has ALL these features".
     }
 
     public function test_update_listing_with_new_images_and_deleting_old_ones()

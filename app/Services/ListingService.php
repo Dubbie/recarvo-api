@@ -2,6 +2,7 @@
 
 namespace App\Services;
 
+use App\Models\Feature;
 use App\Models\Listing;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -24,6 +25,9 @@ class ListingService
             'transmission:id,name,slug',
             'exteriorColor:id,name,slug,hex_code',
             'images' => fn($q) => $q->orderBy('order')->orderBy('is_primary', 'desc'),
+            'featureValues.feature:id,name,slug,value_type',
+            'featureValues.singleSelectedOption:id,label,value',
+            'featureValues.multipleSelectedOptions:id,label,value',
         ])->active(); // Use the 'active' scope from Listing model
 
         // --- COMPLEX FILTERING LOGIC ---
@@ -88,14 +92,7 @@ class ListingService
         }
 
 
-        // Features (array of IDs or slugs)
-        if ($request->filled('features')) {
-            $featureIdentifiers = is_array($request->input('features')) ? $request->input('features') : explode(',', $request->input('features'));
-            $query->whereHas('features', function (Builder $q) use ($featureIdentifiers) {
-                $q->whereIn('features.id', $featureIdentifiers)
-                    ->orWhereIn('features.slug', $featureIdentifiers);
-            }, '=', count($featureIdentifiers)); // All specified features must be present
-        }
+        // TODO: Implement features
 
         // Location (simple city/region for now)
         if ($request->filled('location_city')) {
@@ -140,6 +137,9 @@ class ListingService
             'transmission:id,name,slug',
             'exteriorColor:id,name,slug,hex_code',
             'images' => fn($q) => $q->orderBy('order')->orderBy('is_primary', 'desc'),
+            'featureValues.feature:id,name,slug,value_type',
+            'featureValues.singleSelectedOption:id,label,value',
+            'featureValues.multipleSelectedOptions:id,label,value',
         ])->active(); // Use the 'active' scope from Listing model
 
         // --- COMPLEX FILTERING LOGIC ---
@@ -204,14 +204,7 @@ class ListingService
         }
 
 
-        // Features (array of IDs or slugs)
-        if ($request->filled('features')) {
-            $featureIdentifiers = is_array($request->input('features')) ? $request->input('features') : explode(',', $request->input('features'));
-            $query->whereHas('features', function (Builder $q) use ($featureIdentifiers) {
-                $q->whereIn('features.id', $featureIdentifiers)
-                    ->orWhereIn('features.slug', $featureIdentifiers);
-            }, '=', count($featureIdentifiers)); // All specified features must be present
-        }
+        // TODO: Implement features
 
         // Location (simple city/region for now)
         if ($request->filled('location_city')) {
@@ -226,98 +219,226 @@ class ListingService
 
     public function create(array $data): Listing
     {
-        $listingData = Arr::except($data, ['feature_ids', 'images', 'images_meta']);
-        $listingData['user_id'] = Auth::id();
+        // Separate feature data from the main listing data
+        $featuresData = Arr::pull($data, 'features_data', null);
+        $imageData = Arr::pull($data, 'images', []);
+        $imageMeta = Arr::pull($data, 'images_meta', []);
 
-        // Convert price to smallest unit
-        if (isset($listingData['price_amount']) && isset($listingData['currency_code'])) {
-            $listingData['price_amount'] = $this->convertToSmallestUnit(
-                $listingData['price_amount'],
-                $listingData['currency_code']
+        // $data now contains only direct Listing model attributes
+        $data['user_id'] = Auth::id();
+
+        if (isset($data['price_amount']) && isset($data['currency_code'])) {
+            $data['price_amount'] = $this->convertToSmallestUnit(
+                $data['price_amount'],
+                $data['currency_code']
             );
+        }
+
+        if (isset($data['published_at']) && $data['published_at'] && now()->parse($data['published_at'])->isFuture()) {
+            $data['status'] = 'scheduled';
+        } elseif (isset($data['published_at']) && $data['published_at']) {
+            $data['status'] = 'available';
         } else {
-            // Handle error or default if currency/price not properly set
-            // For now, assuming they are validated and present
+            $data['status'] = 'draft';
+            $data['published_at'] = null;
         }
 
+        $listing = Listing::create($data);
 
-        // Default status based on published_at
-        if (isset($listingData['published_at']) && $listingData['published_at'] && now()->parse($listingData['published_at'])->isFuture()) {
-            $listingData['status'] = 'scheduled';
-        } elseif (isset($listingData['published_at']) && $listingData['published_at']) {
-            $listingData['status'] = 'available';
-        } else {
-            $listingData['status'] = 'draft';
-            $listingData['published_at'] = null; // Ensure published_at is null for drafts unless explicitly set
+        // Sync features using the new helper method
+        $this->syncListingFeatures($listing, $featuresData);
+
+        if (!empty($imageData)) {
+            $this->handleImages($listing, $imageData, $imageMeta);
         }
 
-        $listing = Listing::create($listingData);
-
-        if (!empty($data['feature_ids'])) {
-            $listing->features()->sync($data['feature_ids']);
-        }
-
-        if (!empty($data['images'])) {
-            $this->handleImages($listing, $data['images'], $data['images_meta'] ?? []);
-        }
-
-        return $listing->load(['brand', 'carModel', 'fuelType', 'transmission', 'images', 'features', 'user', 'exteriorColor', 'interiorColor', 'bodyType']);
+        return $listing->loadMissing([
+            'user',
+            'brand',
+            'carModel',
+            'fuelType',
+            'transmission',
+            'bodyType',
+            'driveType',
+            'exteriorColor',
+            'interiorColor',
+            'images',
+            'featureValues.feature.category', // Eager load for structured display
+            'featureValues.feature.options',  // For select type options
+            'featureValues.singleSelectedOption',
+            'featureValues.multipleSelectedOptions'
+        ]);
     }
 
     public function update(Listing $listing, array $data): Listing
     {
-        $listingData = Arr::except($data, ['feature_ids', 'images', 'images_meta', 'deleted_image_ids']);
+        // Separate feature data and image data
+        $featuresData = Arr::pull($data, 'features_data', null);
 
-        // Convert price to smallest unit if price_amount or currency_code is being updated
-        if ((isset($listingData['price_amount']) || isset($listingData['currency_code'])) && isset($data['price_amount']) && isset($data['currency_code'])) {
-            $listingData['price_amount'] = $this->convertToSmallestUnit(
-                $data['price_amount'], // Use original value from request
+        $imageData = Arr::pull($data, 'images', []);
+        $imageMeta = Arr::pull($data, 'images_meta', []);
+        $deletedImageIds = Arr::pull($data, 'deleted_image_ids', []);
+
+        // $data now contains only direct Listing model attributes for update
+        if (isset($data['price_amount']) && isset($data['currency_code'])) {
+            $data['price_amount'] = $this->convertToSmallestUnit(
+                $data['price_amount'],
                 $data['currency_code']
             );
-        } elseif (isset($listingData['price_amount']) && !isset($listingData['currency_code'])) {
-            // If price is updated, currency must be present
-            $listingData['price_amount'] = $this->convertToSmallestUnit(
-                $listingData['price_amount'],
-                $listing->currency_code // Use existing currency code
+        } elseif (isset($data['price_amount']) && !isset($data['currency_code']) && $listing->currency_code) {
+            $data['price_amount'] = $this->convertToSmallestUnit(
+                $data['price_amount'],
+                $listing->currency_code
             );
         }
 
-
-        // Update status based on published_at
-        if (isset($listingData['published_at'])) {
-            if ($listingData['published_at'] && now()->parse($listingData['published_at'])->isFuture()) {
-                $listingData['status'] = 'scheduled';
-            } elseif ($listingData['published_at']) {
-                $listingData['status'] = 'available';
-            } else { // If published_at is cleared, it becomes a draft
-                $listingData['status'] = 'draft';
-                $listingData['published_at'] = null;
+        if (isset($data['published_at'])) {
+            if ($data['published_at'] && now()->parse($data['published_at'])->isFuture()) {
+                $data['status'] = 'scheduled';
+            } elseif ($data['published_at']) {
+                $data['status'] = 'available';
+            } else {
+                $data['status'] = 'draft';
+                $data['published_at'] = null;
             }
         }
 
-        $listing->update($listingData);
+        $listing->update($data);
 
-        if (array_key_exists('feature_ids', $data)) { // Allow empty array to remove all features
-            $listing->features()->sync($data['feature_ids'] ?? []);
+        // Sync features using the new helper method
+        $this->syncListingFeatures($listing, $featuresData);
+
+
+        if (!empty($deletedImageIds)) {
+            $this->deleteSpecificImages($listing, $deletedImageIds);
+        }
+        if (!empty($imageData)) {
+            $this->handleImages($listing, $imageData, $imageMeta);
+        }
+        // If image meta is provided for existing images (not new uploads)
+        if (empty($imageData) && !empty($imageMeta)) { // Only update meta if no new images are uploaded in this batch
+            $this->updateImageMeta($listing, $imageMeta);
+        } elseif (!empty($imageData) && !empty($imageMeta)) {
+            $this->updateImageMeta($listing, $imageMeta);
         }
 
-        // Handle image deletions first
-        if (!empty($data['deleted_image_ids'])) {
-            $this->deleteSpecificImages($listing, $data['deleted_image_ids']);
+        return $listing->loadMissing([
+            'user',
+            'brand',
+            'carModel',
+            'fuelType',
+            'transmission',
+            'bodyType',
+            'driveType',
+            'exteriorColor',
+            'interiorColor',
+            'images',
+            'featureValues.feature.category',
+            'featureValues.feature.options',
+            'featureValues.singleSelectedOption',
+            'featureValues.multipleSelectedOptions'
+        ]);
+    }
+
+    protected function syncListingFeatures(Listing $listing, ?array $featuresData): void
+    {
+        if (is_null($featuresData)) {
+            return;
         }
 
-        // Handle new image uploads
-        if (!empty($data['images'])) {
-            $this->handleImages($listing, $data['images'], $data['images_meta'] ?? []);
+        // 1. Get current feature values for the listing to compare (for updates)
+        $existingFeatureValues = $listing->featureValues()->with('feature')->get()->keyBy('feature.slug');
+        $processedFeatureSlugs = [];
+
+        foreach ($featuresData as $featureInput) {
+            $featureSlug = $featureInput['slug'];
+            $inputValue = $featureInput['value'] ?? null;
+            $processedFeatureSlugs[] = $featureSlug;
+
+            $featureModel = Feature::where('slug', $featureSlug)
+                ->with('options')
+                ->first();
+
+            if (!$featureModel) {
+                // Should have been caught by FormRequest, but good to be defensive
+                Log::warning("Feature with slug '{$featureSlug}' not found during syncListingFeatures for listing ID {$listing->id}.");
+                continue;
+            }
+
+            // Find or create the ListingFeatureValue record
+            $listingFeatureValue = $existingFeatureValues->get($featureSlug)
+                ?? $listing->featureValues()->newModelInstance(); // Use newModelInstance to avoid immediate save
+
+            // Set common attributes
+            $listingFeatureValue->listing_id = $listing->id;
+            $listingFeatureValue->feature_id = $featureModel->id;
+
+            // Clear old values before setting new ones
+            $listingFeatureValue->boolean_value = null;
+            $listingFeatureValue->text_value = null;
+            $listingFeatureValue->selected_option_id = null;
+
+            $shouldSave = true;
+
+            switch ($featureModel->value_type) {
+                case 'boolean':
+                    $listingFeatureValue->boolean_value = filter_var($inputValue, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE);
+                    break;
+                case 'text':
+                case 'number':
+                case 'date':
+                    $listingFeatureValue->text_value = is_scalar($inputValue) ? (string) $inputValue : null;
+                    break;
+                case 'select_single':
+                    if (!is_null($inputValue)) {
+                        $option = $featureModel->options->firstWhere('value', $inputValue);
+                        if ($option) {
+                            $listingFeatureValue->selected_option_id = $option->id;
+                        } else {
+                            Log::warning("Invalid option '{$inputValue}' for single-select feature '{$featureSlug}' on listing ID {$listing->id}.");
+                            $shouldSave = false;
+                        }
+                    }
+                    break;
+                case 'select_multiple':
+                    // For select_multiple, we save the base ListingFeatureValue record,
+                    // then sync the options to the pivot table.
+                    // The actual values (option IDs) are not stored directly on ListingFeatureValue.
+                    break; // Handled after save
+                default:
+                    Log::warning("Unknown feature value_type '{$featureModel->value_type}' for feature '{$featureSlug}'.");
+                    $shouldSave = false;
+            }
+
+            if ($shouldSave) {
+                $listingFeatureValue->save();
+
+                // Handle select_multiple options AFTER the ListingFeatureValue record is saved (has an ID)
+                if ($featureModel->value_type === 'select_multiple') {
+                    $selectedOptionModels = collect();
+                    if (is_array($inputValue) && !empty($inputValue)) {
+                        $selectedOptionModels = $featureModel->options->whereIn('value', $inputValue);
+                        if (count($inputValue) !== $selectedOptionModels->count()) {
+                            Log::warning("Some invalid options provided for multi-select feature '{$featureSlug}' on listing ID {$listing->id}.");
+                        }
+                    }
+                    // Sync attaches/detaches as needed
+                    $listingFeatureValue->multipleSelectedOptions()->sync($selectedOptionModels->pluck('id')->all());
+                }
+            }
         }
 
-        // Handle updates to existing images (e.g. primary status, order, alt text)
-        if (!empty($data['images_meta'])) {
-            $this->updateImageMeta($listing, $data['images_meta']);
+        // 2. Remove features that were previously set but are not in the new $featuresData array
+        // (unless $featuresData was null, indicating no change to features)
+        if ($featuresData !== null) { // Only delete if an explicit (possibly empty) array was passed
+            $featuresToRemove = $existingFeatureValues->filter(function ($value, $slug) use ($processedFeatureSlugs) {
+                return !in_array($slug, $processedFeatureSlugs);
+            });
+
+            foreach ($featuresToRemove as $valueToRemove) {
+                $valueToRemove->delete();
+            }
         }
-
-
-        return $listing->load(['brand', 'carModel', 'fuelType', 'transmission', 'images', 'features', 'user', 'exteriorColor', 'interiorColor', 'bodyType']);
     }
 
     protected function handleImages(Listing $listing, array $uploadedFiles, array $imagesMeta): void

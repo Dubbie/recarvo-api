@@ -2,6 +2,8 @@
 
 namespace Database\Factories;
 
+use App\Models\FeatureCategory;
+use App\Models\FeatureOption;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
@@ -17,11 +19,35 @@ class FeatureFactory extends Factory
      */
     public function definition(): array
     {
-        $name = $this->faker->unique()->words(2, true); // Generates a unique two-word name
+        $name = $this->faker->unique()->words(mt_rand(1, 3), true);
         return [
-            'name' => Str::title($name), // Ensure 'name' is provided
-            'slug' => Str::slug($name), // Slug is generated from name
+            // Ensure a FeatureCategory always exists or is created
+            'feature_category_id' => FeatureCategory::factory(), // OR FeatureCategory::inRandomOrder()->first()->id if you seeded them
+            'name' => Str::title($name),
+            'slug' => Str::slug($name) . '-' . Str::random(4), // Ensure slug is unique globally
             'description' => $this->faker->optional()->sentence,
+            'value_type' => $this->faker->randomElement(['boolean', 'text', 'number', 'date', 'select_single', 'select_multiple']),
+            'is_required' => $this->faker->boolean(10), // 10% chance of being required
+            'filter_type' => null, // Or set a default based on value_type
+            'filter_options' => null, // Or set based on value_type
+            'order' => $this->faker->numberBetween(0, 10),
         ];
+    }
+
+    public function booleanType(): Factory
+    {
+        return $this->state(fn(array $attributes) => ['value_type' => 'boolean', 'filter_type' => 'toggle']);
+    }
+
+    public function singleSelectType(): Factory
+    {
+        return $this->state(fn(array $attributes) => ['value_type' => 'select_single', 'filter_type' => 'dropdown'])
+            ->has(FeatureOption::factory()->count(3), 'options'); // Auto-create some options
+    }
+
+    public function multiSelectType(): Factory
+    {
+        return $this->state(fn(array $attributes) => ['value_type' => 'select_multiple', 'filter_type' => 'checkbox_group'])
+            ->has(FeatureOption::factory()->count(4), 'options'); // Auto-create some options
     }
 }

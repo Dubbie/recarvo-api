@@ -106,10 +106,5 @@ class LookupDataSeeder extends Seeder
         foreach ($colors as $color) {
             Color::firstOrCreate(['slug' => Str::slug($color['name'])], ['name' => $color['name'], 'hex_code' => $color['hex']]);
         }
-
-        $features = ['Tolótető (napfénytető)', 'Bőr ülések', 'Fűthető ülések', 'GPS Navigáció', 'Bluetooth', 'Tolató kamera', 'Alufelni', 'Tempomat', 'Parkradar'];
-        foreach ($features as $name) {
-            Feature::firstOrCreate(['slug' => Str::slug($name)], ['name' => $name]);
-        }
     }
 }

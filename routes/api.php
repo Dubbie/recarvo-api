@@ -29,7 +29,7 @@ Route::prefix('reference')->name('reference.')->group(function () {
     Route::get('/body-types', [ReferenceDataController::class, 'bodyTypes'])->name('body-types');
     Route::get('/drive-types', [ReferenceDataController::class, 'driveTypes'])->name('drive-types');
     Route::get('/colors', [ReferenceDataController::class, 'colors'])->name('colors');
-    Route::get('/features', [ReferenceDataController::class, 'features'])->name('features');
+    Route::get('/feature-definitions', [ReferenceDataController::class, 'featureDefinitions'])->name('feature-definitions');
     Route::get('/all-filters', [ReferenceDataController::class, 'allFilters'])->name('all-filters'); // Consolidated
 });
 

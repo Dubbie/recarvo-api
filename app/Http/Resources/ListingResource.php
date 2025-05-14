@@ -61,7 +61,7 @@ class ListingResource extends JsonResource
             'exterior_color' => new ColorResource($this->whenLoaded('exteriorColor')),
             'interior_color' => new ColorResource($this->whenLoaded('interiorColor')),
             'images' => ListingImageResource::collection($this->whenLoaded('images')),
-            'features' => FeatureResource::collection($this->whenLoaded('features')),
+            'feature_values' => ListingFeatureValueResource::collection($this->whenLoaded('featureValues')),
 
             'can' => [
                 'update' => $user && $user->can('update', $this->resource),

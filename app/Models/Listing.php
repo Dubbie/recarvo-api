@@ -125,9 +125,21 @@ class Listing extends Model
         return $this->hasMany(ListingImage::class)->orderBy('order');
     }
 
-    public function features(): BelongsToMany
+    public function featureValues(): HasMany
     {
-        return $this->belongsToMany(Feature::class, 'feature_listing');
+        return $this->hasMany(ListingFeatureValue::class);
+    }
+
+    public function getStructuredFeaturesAttribute()
+    {
+        return $this->featureValues->load(['feature.category', 'feature.options', 'singleSelectedOption', 'multipleSelectedOptions'])
+            ->mapToGroups(function (ListingFeatureValue $value) {
+                return [$value->feature->category->name ?? 'Uncategorized' => $value];
+            })->map(function ($valuesInCategory) {
+                return $valuesInCategory->mapWithKeys(function (ListingFeatureValue $value) {
+                    return [$value->feature->name => $value->actual_value];
+                });
+            });
     }
 
     /**

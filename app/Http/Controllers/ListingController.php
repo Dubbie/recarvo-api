@@ -38,58 +38,32 @@ class ListingController extends Controller implements HasMiddleware
     public function store(StoreListingRequest $request): JsonResponse
     {
         $listing = $this->listingService->create($request->validated());
-        return (new ListingResource($listing->loadMissing([
-            'user',
-            'brand',
-            'carModel',
-            'fuelType',
-            'transmission',
-            'bodyType',
-            'driveType',
-            'exteriorColor',
-            'interiorColor',
-            'images',
-            'features'
-        ])))->response()->setStatusCode(201);
+
+        // Load the full structure for the response
+        $listing->loadMissing($this->getListingShowRelationships());
+
+        return (new ListingResource($listing))->response()->setStatusCode(201);
     }
 
     public function show(Request $request, Listing $listing): JsonResponse
     {
         Gate::authorize('view', $listing);
 
-        $listing->loadMissing([
-            'user',
-            'brand',
-            'carModel',
-            'fuelType',
-            'transmission',
-            'bodyType',
-            'driveType',
-            'exteriorColor',
-            'interiorColor',
-            'images',
-            'features'
-        ]);
+        $listing->loadMissing($this->getListingShowRelationships());
+
         return (new ListingResource($listing))->response();
     }
 
     public function update(UpdateListingRequest $request, Listing $listing): JsonResponse
     {
         Gate::authorize('update', $listing);
+
         $updatedListing = $this->listingService->update($listing, $request->validated());
-        return (new ListingResource($updatedListing->loadMissing([
-            'user',
-            'brand',
-            'carModel',
-            'fuelType',
-            'transmission',
-            'bodyType',
-            'driveType',
-            'exteriorColor',
-            'interiorColor',
-            'images',
-            'features'
-        ])))->response();
+
+        // Load the full structure for the response
+        $updatedListing->loadMissing($this->getListingShowRelationships());
+
+        return (new ListingResource($updatedListing))->response();
     }
 
     public function destroy(Listing $listing): JsonResponse
@@ -127,6 +101,29 @@ class ListingController extends Controller implements HasMiddleware
     {
         return [
             new Middleware('auth:sanctum', only: ['store', 'update', 'destroy']),
+        ];
+    }
+
+    /**
+     * Helper to define relationships to eager load for show/store/update responses.
+     */
+    protected function getListingShowRelationships(): array
+    {
+        return [
+            'user:id,name,email',
+            'brand',
+            'carModel',
+            'fuelType',
+            'transmission',
+            'bodyType',
+            'driveType',
+            'exteriorColor',
+            'interiorColor',
+            'images',
+            'featureValues.feature.category',
+            'featureValues.feature.options',
+            'featureValues.singleSelectedOption',
+            'featureValues.multipleSelectedOptions'
         ];
     }
 }

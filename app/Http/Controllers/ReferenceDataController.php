@@ -7,6 +7,7 @@ use App\Http\Resources\BrandResource;
 use App\Http\Resources\CarModelResource;
 use App\Http\Resources\ColorResource;
 use App\Http\Resources\DriveTypeResource;
+use App\Http\Resources\FeatureCategoryResource;
 use App\Http\Resources\FeatureResource;
 use App\Http\Resources\FuelTypeResource;
 use App\Http\Resources\TransmissionResource;
@@ -16,6 +17,7 @@ use App\Models\CarModel;
 use App\Models\Color;
 use App\Models\DriveType;
 use App\Models\Feature;
+use App\Models\FeatureCategory;
 use App\Models\FuelType;
 use App\Models\Transmission;
 use Illuminate\Http\JsonResponse;
@@ -74,9 +76,17 @@ class ReferenceDataController extends Controller
         return ColorResource::collection(Color::orderBy('name')->get())->response();
     }
 
-    public function features(): JsonResponse
+    public function featureDefinitions(): JsonResponse
     {
-        return FeatureResource::collection(Feature::orderBy('name')->get())->response();
+        $categories = FeatureCategory::with([
+            'features.options', // Eager load features and their options
+            'children.features.options' // Eager load sub-categories, their features, and options
+        ])
+            ->whereNull('parent_id') // Get top-level categories
+            ->orderBy('order')
+            ->get();
+
+        return FeatureCategoryResource::collection($categories)->response();
     }
 
     // A consolidated endpoint for common dropdowns (less HTTP requests for frontend)
@@ -88,7 +98,6 @@ class ReferenceDataController extends Controller
             'transmissions' => TransmissionResource::collection(Transmission::orderBy('name')->get()),
             'body_types' => BodyTypeResource::collection(BodyType::orderBy('name')->get()),
             'drive_types' => DriveTypeResource::collection(DriveType::orderBy('name')->get()),
-            'features' => FeatureResource::collection(Feature::orderBy('name')->get()),
         ]);
     }
 }

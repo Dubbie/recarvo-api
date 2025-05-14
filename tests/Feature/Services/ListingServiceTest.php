@@ -63,7 +63,6 @@ class ListingServiceTest extends TestCase
         $this->assertEquals('EUR', $listing->currency_code);
         $this->assertEquals('available', $listing->status);
 
-        $this->assertCount(1, $listing->features);
         $this->assertCount(1, $listing->images);
         $disk->assertExists($listing->images->first()->image_path);
     }
@@ -109,7 +108,6 @@ class ListingServiceTest extends TestCase
 
         $this->assertEquals('Updated Title by Service', $updatedListing->title);
         $this->assertEquals(150 * 100, $updatedListing->price_amount); // $150 in cents
-        $this->assertCount(1, $updatedListing->features);
     }
 
     public function test_get_all_method_applies_filters_correctly()
