@@ -72,6 +72,7 @@ class ListingFactory extends Factory
             'contact_email' => $this->faker->email,
             'brand_id' => $brand,
             'car_model_id' => $carModel,
+            'is_new' => $this->faker->randomElement([true, false]),
             'fuel_type_id' => FuelType::inRandomOrder()->first()?->id ?? FuelType::factory(),
             'transmission_id' => Transmission::inRandomOrder()->first()?->id ?? Transmission::factory(),
             'body_type_id' => BodyType::inRandomOrder()->first()?->id ?? BodyType::factory(),
