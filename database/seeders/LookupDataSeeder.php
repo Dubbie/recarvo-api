@@ -6,6 +6,7 @@ use App\Models\BodyType;
 use App\Models\Brand;
 use App\Models\CarModel;
 use App\Models\Color;
+use App\Models\DriveType;
 use App\Models\Feature;
 use App\Models\FuelType;
 use App\Models\Transmission;
@@ -73,6 +74,25 @@ class LookupDataSeeder extends Seeder
         ];
         foreach ($bodyTypes as $name) {
             BodyType::firstOrCreate(['slug' => Str::slug($name)], ['name' => $name]);
+        }
+
+        $driveTypes = [
+            [
+                'name' => 'Első-Kerék Meghajtás',
+                'abbreviation' => 'FWD'
+            ],
+            [
+                'name' => 'Hátsó-Kerék Meghajtás',
+                'abbreviation' => 'RWD'
+            ],
+            [
+                'name' => 'Összkerék Meghajtás',
+                'abbreviation' => 'AWD'
+            ]
+        ];
+        foreach ($driveTypes as $driveType) {
+            $driveType['slug'] = Str::slug($driveType['name']);
+            DriveType::firstOrCreate(['slug' => $driveType['slug']], $driveType);
         }
 
         $colors = [

@@ -31,11 +31,13 @@ class UpdateListingRequest extends FormRequest
             'description' => 'sometimes|nullable|string|max:65535',
             'price_amount' => 'sometimes|required|numeric|min:0',
             'currency_code' => ['sometimes', 'required_with:price_amount', 'string', Rule::in($supportedCurrencies)],
-            'year' => 'sometimes|required|integer|digits:4|min:1900|max:' . (date('Y') + 1),
+            'first_registration_year' => 'sometimes|required|integer|digits:4|min:1900|max:' . (date('Y') + 1),
+            'first_registration_month' => 'sometimes|required|integer|min:1|max:12',
             'mileage' => 'sometimes|required|integer|min:0|max:2000000',
             'vin' => ['sometimes', 'nullable', 'string', 'alpha_num', 'size:17', Rule::unique('listings', 'vin')->ignore($listingId)],
-            'engine_displacement' => 'sometimes|nullable|string|max:50',
-            'horsepower' => 'sometimes|nullable|integer|min:10|max:2000',
+            'engine_cubic_capacity' => 'sometimes|nullable|integer|min:1',
+            'horsepower' => 'sometimes|nullable|integer|min:1|max:2000',
+            'kilowatts' => 'sometimes|nullable|integer|min:1|max:2000',
             'number_of_doors' => 'sometimes|nullable|integer|min:1|max:7',
             'number_of_seats' => 'sometimes|nullable|integer|min:1|max:10',
             'gear_count' => 'sometimes|nullable|integer|min:3|max:10',
@@ -44,6 +46,7 @@ class UpdateListingRequest extends FormRequest
             'location_country_code' => 'sometimes|nullable|string|size:2',
             'status' => ['sometimes', 'string', Rule::in(['draft', 'available', 'scheduled', 'pending', 'sold', 'expired'])],
             'is_new' => 'sometimes|boolean',
+            'was_damaged' => 'sometimes|boolean',
             'contact_phone' => 'sometimes|nullable|string|max:30',
             'contact_email' => 'sometimes|nullable|email|max:255',
 
@@ -57,6 +60,7 @@ class UpdateListingRequest extends FormRequest
             'fuel_type_id' => 'sometimes|required|exists:fuel_types,id',
             'transmission_id' => 'sometimes|required|exists:transmissions,id',
             'body_type_id' => 'sometimes|nullable|exists:body_types,id',
+            'drive_type_id' => 'sometimes|nullable|exists:drive_types,id',
             'exterior_color_id' => 'sometimes|nullable|exists:colors,id',
             'interior_color_id' => 'sometimes|nullable|exists:colors,id',
 
@@ -99,6 +103,13 @@ class UpdateListingRequest extends FormRequest
                 'is_new' => filter_var($this->is_new, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE),
             ]);
         }
+
+        if ($this->has('was_damaged')) {
+            $this->merge([
+                'was_damaged' => filter_var($this->was_damaged, FILTER_VALIDATE_BOOLEAN, FILTER_NULL_ON_FAILURE),
+            ]);
+        }
+
         // Prepare images_meta.*.is_primary
         if ($this->has('images_meta')) {
             $imagesMeta = $this->input('images_meta');

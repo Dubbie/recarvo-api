@@ -40,7 +40,8 @@ class ListingServiceTest extends TestCase
             'description' => 'Detailed description.',
             'price_amount' => 50000, // 500.00 eur
             'currency_code' => 'EUR',
-            'year' => 2021,
+            'first_registration_year' => 2021,
+            'first_registration_month' => 1,
             'mileage' => 12000,
             'location_city' => 'ServiceCity',
             'brand_id' => \App\Models\Brand::first()->id,
@@ -76,7 +77,8 @@ class ListingServiceTest extends TestCase
             'title' => 'Scheduled Car',
             'price_amount' => 100,
             'currency_code' => 'USD',
-            'year' => 2020,
+            'first_registration_year' => 2020,
+            'first_registration_month' => 1,
             'mileage' => 100,
             'location_city' => 'City',
             'brand_id' => \App\Models\Brand::first()->id,
@@ -115,9 +117,9 @@ class ListingServiceTest extends TestCase
         $brand1 = \App\Models\Brand::factory()->create();
         $brand2 = \App\Models\Brand::factory()->create();
 
-        Listing::factory()->create(['brand_id' => $brand1->id, 'year' => 2020, 'status' => 'available', 'published_at' => now()]);
-        Listing::factory()->create(['brand_id' => $brand2->id, 'year' => 2021, 'status' => 'available', 'published_at' => now()]);
-        Listing::factory()->create(['brand_id' => $brand1->id, 'year' => 2020, 'status' => 'draft']); // Should be filtered by 'active' scope
+        Listing::factory()->create(['brand_id' => $brand1->id, 'first_registration_year' => 2020, 'first_registration_month' => 1, 'status' => 'available', 'published_at' => now()]);
+        Listing::factory()->create(['brand_id' => $brand2->id, 'first_registration_year' => 2021, 'first_registration_month' => 1, 'status' => 'available', 'published_at' => now()]);
+        Listing::factory()->create(['brand_id' => $brand1->id, 'first_registration_year' => 2020, 'first_registration_month' => 1, 'status' => 'draft']); // Should be filtered by 'active' scope
 
         // Test filter by brand_id
         $request = new Request(['brand_id' => $brand1->id]);
@@ -129,7 +131,28 @@ class ListingServiceTest extends TestCase
         $request = new Request(['min_year' => 2021]);
         $results = $this->listingService->getAll($request);
         $this->assertCount(1, $results);
-        $this->assertEquals(2021, $results->first()->year);
+        $this->assertEquals(2021, $results->first()->first_registration_year);
+    }
+
+    public function test_get_all_count_method_applies_filters_correctly()
+    {
+        $brand1 = \App\Models\Brand::factory()->create();
+        $brand2 = \App\Models\Brand::factory()->create();
+
+        Listing::factory()->create(['brand_id' => $brand1->id, 'first_registration_year' => 2020, 'first_registration_month' => 1, 'status' => 'available', 'published_at' => now()]);
+        Listing::factory()->create(['brand_id' => $brand2->id, 'first_registration_year' => 2021, 'first_registration_month' => 1, 'status' => 'available', 'published_at' => now()]);
+        Listing::factory()->create(['brand_id' => $brand1->id, 'first_registration_year' => 2020, 'first_registration_month' => 1, 'status' => 'draft']); // Should be filtered by 'active' scope
+
+        // Test filter by brand_id
+        $request = new Request(['brand_id' => $brand1->id]);
+        $results = $this->listingService->getAll($request);
+        $this->assertCount(1, $results);
+        $this->assertEquals($brand1->id, $results->first()->brand_id);
+
+        // Test filter by year
+        $request = new Request(['min_year' => 2021]);
+        $results = $this->listingService->getAllCount($request);
+        $this->assertEquals(1, $results);
     }
 
     public function test_delete_image_method_removes_image_record_and_file()

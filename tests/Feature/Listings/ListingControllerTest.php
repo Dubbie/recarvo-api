@@ -4,6 +4,7 @@ namespace Tests\Feature\Listings;
 
 use App\Models\Brand;
 use App\Models\CarModel;
+use App\Models\DriveType;
 use App\Models\Feature;
 use App\Models\FuelType;
 use App\Models\Listing;
@@ -25,6 +26,7 @@ class ListingControllerTest extends TestCase
     protected CarModel $carModel;
     protected FuelType $fuelType;
     protected Transmission $transmission;
+    protected DriveType $driveType;
 
     protected function setUp(): void
     {
@@ -36,6 +38,7 @@ class ListingControllerTest extends TestCase
         $this->carModel = CarModel::where('brand_id', $this->brand->id)->first() ?? CarModel::factory()->create(['brand_id' => $this->brand->id]);
         $this->fuelType = FuelType::first() ?? FuelType::factory()->create();
         $this->transmission = Transmission::first() ?? Transmission::factory()->create();
+        $this->driveType = DriveType::first() ?? DriveType::factory()->create();
     }
 
     private function getValidListingData(array $overrides = []): array
@@ -45,12 +48,14 @@ class ListingControllerTest extends TestCase
             'description' => 'A great test car with low mileage.',
             'price_amount' => 20000, // Assuming this is the actual value, service will convert
             'currency_code' => 'USD',
-            'year' => 2022,
+            'first_registration_year' => 2022,
+            'first_registration_month' => 1,
             'mileage' => 15000,
             'location_city' => 'Testville',
             'brand_id' => $this->brand->id,
             'car_model_id' => $this->carModel->id,
             'fuel_type_id' => $this->fuelType->id,
+            'drive_type_id' => $this->driveType->id,
             'transmission_id' => $this->transmission->id,
             'published_at' => now()->toDateTimeString(), // Publish immediately
             'status' => 'available', // Service might override based on published_at
@@ -146,7 +151,7 @@ class ListingControllerTest extends TestCase
         $this->actingAs($this->user, 'sanctum')
             ->postJson(route('listings.store'), ['title' => 'Short']) // Missing many required fields
             ->assertStatus(422)
-            ->assertJsonValidationErrors(['price_amount', 'currency_code', 'year', 'mileage', 'location_city', 'brand_id']);
+            ->assertJsonValidationErrors(['price_amount', 'currency_code', 'first_registration_year', 'mileage', 'location_city', 'brand_id']);
     }
 
     public function test_owner_can_update_their_listing(): void

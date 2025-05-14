@@ -5,7 +5,6 @@ namespace App\Services;
 use App\Models\Listing;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Str;
 use App\Models\ListingImage;
@@ -55,10 +54,10 @@ class ListingService
 
         // Range filters
         if ($request->filled('min_year')) {
-            $query->where('year', '>=', $request->input('min_year'));
+            $query->where('first_registration_year', '>=', $request->input('min_year'));
         }
         if ($request->filled('max_year')) {
-            $query->where('year', '<=', $request->input('max_year'));
+            $query->where('first_registration_year', '<=', $request->input('max_year'));
         }
         if ($request->filled('min_mileage')) {
             $query->where('mileage', '>=', $request->input('min_mileage'));
@@ -129,6 +128,100 @@ class ListingService
         }
 
         return $query->paginate($request->input('per_page', 15));
+    }
+
+    public function getAllCount(Request $request)
+    {
+        $query = Listing::query()->with([
+            'user:id,name',
+            'brand:id,name,slug',
+            'carModel:id,name,slug,brand_id',
+            'fuelType:id,name,slug',
+            'transmission:id,name,slug',
+            'exteriorColor:id,name,slug,hex_code',
+            'images' => fn($q) => $q->orderBy('order')->orderBy('is_primary', 'desc'),
+        ])->active(); // Use the 'active' scope from Listing model
+
+        // --- COMPLEX FILTERING LOGIC ---
+        // Basic Text Search (title, description - consider full-text search for production)
+        if ($request->filled('search')) {
+            $searchTerm = $request->input('search');
+            $query->where(function (Builder $q) use ($searchTerm) {
+                $q->where('title', 'LIKE', "%{$searchTerm}%")
+                    ->orWhere('description', 'LIKE', "%{$searchTerm}%");
+            });
+        }
+
+        // Exact match filters
+        $exactFilters = ['brand_id', 'car_model_id', 'fuel_type_id', 'transmission_id', 'body_type_id', 'exterior_color_id', 'status'];
+        foreach ($exactFilters as $filter) {
+            if ($request->filled($filter)) {
+                $query->where($filter, $request->input($filter));
+            }
+        }
+
+        // Slug based filters
+        if ($request->filled('brand_slug')) {
+            $query->whereHas('brand', fn($q) => $q->where('slug', $request->input('brand_slug')));
+        }
+        if ($request->filled('model_slug')) { // Assumes brand_slug or brand_id is also provided for context
+            $query->whereHas('carModel', fn($q) => $q->where('slug', $request->input('model_slug')));
+        }
+
+        // Range filters
+        if ($request->filled('min_year')) {
+            $query->where('first_registration_year', '>=', $request->input('min_year'));
+        }
+        if ($request->filled('max_year')) {
+            $query->where('first_registration_year', '<=', $request->input('max_year'));
+        }
+        if ($request->filled('min_mileage')) {
+            $query->where('mileage', '>=', $request->input('min_mileage'));
+        }
+        if ($request->filled('max_mileage')) {
+            $query->where('mileage', '<=', $request->input('max_mileage'));
+        }
+        if ($request->filled('min_hp')) {
+            $query->where('horsepower', '>=', $request->input('min_hp'));
+        }
+        if ($request->filled('max_hp')) {
+            $query->where('horsepower', '<=', $request->input('max_hp'));
+        }
+        if ($request->filled('gear_count')) {
+            $query->where('gear_count', $request->input('gear_count'));
+        }
+
+        // Price filtering (multi-currency aware, requires currency_code for accurate range)
+        if ($request->filled('min_price') && $request->filled('currency_code')) {
+            $query->where('currency_code', $request->input('currency_code'))
+                ->where('price_amount', '>=', $this->convertToSmallestUnit($request->input('min_price'), $request->input('currency_code')));
+        }
+        if ($request->filled('max_price') && $request->filled('currency_code')) {
+            $query->where('currency_code', $request->input('currency_code'))
+                ->where('price_amount', '<=', $this->convertToSmallestUnit($request->input('max_price'), $request->input('currency_code')));
+        } elseif ($request->filled('currency_code')) { // If only currency code is provided, filter by it
+            $query->where('currency_code', $request->input('currency_code'));
+        }
+
+
+        // Features (array of IDs or slugs)
+        if ($request->filled('features')) {
+            $featureIdentifiers = is_array($request->input('features')) ? $request->input('features') : explode(',', $request->input('features'));
+            $query->whereHas('features', function (Builder $q) use ($featureIdentifiers) {
+                $q->whereIn('features.id', $featureIdentifiers)
+                    ->orWhereIn('features.slug', $featureIdentifiers);
+            }, '=', count($featureIdentifiers)); // All specified features must be present
+        }
+
+        // Location (simple city/region for now)
+        if ($request->filled('location_city')) {
+            $query->where('location_city', 'LIKE', '%' . $request->input('location_city') . '%');
+        }
+        if ($request->filled('location_region')) {
+            $query->where('location_region', $request->input('location_region'));
+        }
+
+        return $query->count();
     }
 
     public function create(array $data): Listing

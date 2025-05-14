@@ -23,11 +23,15 @@ class Listing extends Model
         'description',
         'price_amount',
         'currency_code',
-        'year',
+        'first_registration_year',
+        'first_registration_month',
+        'number_of_owners',
         'mileage',
         'vin',
         'engine_displacement',
+        'engine_cubic_capacity',
         'horsepower',
+        'kilowatts',
         'number_of_doors',
         'number_of_seats',
         'gear_count',
@@ -36,6 +40,7 @@ class Listing extends Model
         'location_country_code',
         'status',
         'is_new',
+        'was_damaged',
         'contact_phone',
         'contact_email',
         'brand_id',
@@ -43,6 +48,7 @@ class Listing extends Model
         'fuel_type_id',
         'transmission_id',
         'body_type_id',
+        'drive_type_id',
         'exterior_color_id',
         'interior_color_id',
         'published_at',
@@ -51,15 +57,22 @@ class Listing extends Model
 
     protected $casts = [
         'price_amount' => 'integer', // Will be handled as cents
-        'year' => 'integer',
+        'first_registration_year' => 'integer',
+        'first_registration_month' => 'integer',
+        'number_of_owners' => 'integer',
         'mileage' => 'integer',
+        'engine_cubic_capacity' => 'integer',
         'horsepower' => 'integer',
+        'kilowatts' => 'integer',
         'number_of_doors' => 'integer',
         'number_of_seats' => 'integer',
         'gear_count' => 'integer',
         'is_new' => 'boolean',
+        'was_damaged' => 'boolean',
         'published_at' => 'datetime',
         'expires_at' => 'datetime',
+        'created_at' => 'datetime',
+        'updated_at' => 'datetime',
     ];
 
     public function user(): BelongsTo
@@ -90,6 +103,11 @@ class Listing extends Model
     public function bodyType(): BelongsTo
     {
         return $this->belongsTo(BodyType::class);
+    }
+
+    public function driveType(): BelongsTo
+    {
+        return $this->belongsTo(DriveType::class);
     }
 
     public function exteriorColor(): BelongsTo

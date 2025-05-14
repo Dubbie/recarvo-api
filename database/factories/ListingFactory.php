@@ -6,6 +6,7 @@ use App\Models\BodyType;
 use App\Models\Brand;
 use App\Models\CarModel;
 use App\Models\Color;
+use App\Models\DriveType;
 use App\Models\FuelType;
 use App\Models\Transmission;
 use App\Models\User;
@@ -35,20 +36,28 @@ class ListingFactory extends Factory
             $currencies[$selectedCurrency]['max']
         );
 
-        $brand = Brand::inRandomOrder()->first() ?? Brand::factory();
+        $brand = Brand::inRandomOrder()->first() ?? Brand::factory()->create();
         $carModel = CarModel::where('brand_id', $brand->id)->inRandomOrder()->first() ?? CarModel::factory(['brand_id' => $brand])->create();
 
         $title = $brand->name . ' ' . $carModel->name;
         $hasVersion = $this->faker->randomElement([true, false]);
         $carVersion = null;
+        $cubicCapacity = $this->faker->randomElement([1598, 1998, 2499, 2997, 4999]);
+        $engineDisplacement = round($cubicCapacity / 1000, 1) . 'L';
 
         if ($hasVersion) {
             // Generate something believeable
-            $engine = $this->faker->randomElement(['1.6L', '2.0', '2.5', '3.0', '5.0']);
             $trim = $this->faker->randomElement(['GT', 'Sport', 'LX', 'EX', 'ELX', 'GTI', 'RS', 'S']);
             $valveCount = $this->faker->randomElement([8, 16]);
-            $carVersion = sprintf('%s %s %s', $engine, $trim, $valveCount);
+            $carVersion = sprintf('%s %s %s', $engineDisplacement, $trim, $valveCount);
         }
+
+        $firstRegYear = $this->faker->numberBetween(2000, now()->year);
+        $firstRegMonth = ($firstRegYear == now()->year) ?
+            $this->faker->numberBetween(1, now()->month) :
+            $this->faker->numberBetween(1, 12);
+        $isNew = $this->faker->boolean(10);
+        $wasDamaged = $isNew ? false : $this->faker->boolean(10);
 
         return [
             'user_id' => User::factory(),
@@ -57,10 +66,12 @@ class ListingFactory extends Factory
             'description' => $this->faker->paragraphs(3, true),
             'price_amount' => $priceAmount,
             'currency_code' => $selectedCurrency,
-            'year' => $this->faker->numberBetween(2000, now()->year),
+            'first_registration_year' => $firstRegYear,
+            'first_registration_month' => $firstRegMonth,
+            'number_of_owners' => $this->faker->numberBetween(1, 5),
             'mileage' => $this->faker->numberBetween(1000, 200000),
             'vin' => $this->faker->unique()->bothify('?#?#?#?#?#?#?#?#?'), // Simple VIN
-            'engine_displacement' => $this->faker->randomElement(['1599', '1999', '2499', '2999', '4999']),
+            'engine_cubic_capacity' => $cubicCapacity,
             'horsepower' => $this->faker->numberBetween(90, 500),
             'number_of_doors' => $this->faker->randomElement([2, 4, 5]),
             'number_of_seats' => $this->faker->randomElement([2, 4, 5, 7]),
@@ -73,10 +84,12 @@ class ListingFactory extends Factory
             'contact_email' => $this->faker->email,
             'brand_id' => $brand,
             'car_model_id' => $carModel,
-            'is_new' => $this->faker->randomElement([true, false]),
+            'is_new' => $isNew,
+            'was_damaged' => $wasDamaged,
             'fuel_type_id' => FuelType::inRandomOrder()->first()?->id ?? FuelType::factory(),
             'transmission_id' => Transmission::inRandomOrder()->first()?->id ?? Transmission::factory(),
             'body_type_id' => BodyType::inRandomOrder()->first()?->id ?? BodyType::factory(),
+            'drive_type_id' => DriveType::inRandomOrder()->first()?->id ?? DriveType::factory(),
             'exterior_color_id' => Color::inRandomOrder()->first()?->id ?? Color::factory(),
             'interior_color_id' => Color::inRandomOrder()->first()?->id ?? Color::factory(),
             'published_at' => $this->faker->optional(0.8)->dateTimeThisYear(), // 80% chance to be published

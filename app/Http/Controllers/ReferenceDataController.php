@@ -6,6 +6,7 @@ use App\Http\Resources\BodyTypeResource;
 use App\Http\Resources\BrandResource;
 use App\Http\Resources\CarModelResource;
 use App\Http\Resources\ColorResource;
+use App\Http\Resources\DriveTypeResource;
 use App\Http\Resources\FeatureResource;
 use App\Http\Resources\FuelTypeResource;
 use App\Http\Resources\TransmissionResource;
@@ -13,6 +14,7 @@ use App\Models\BodyType;
 use App\Models\Brand;
 use App\Models\CarModel;
 use App\Models\Color;
+use App\Models\DriveType;
 use App\Models\Feature;
 use App\Models\FuelType;
 use App\Models\Transmission;
@@ -62,6 +64,11 @@ class ReferenceDataController extends Controller
         return BodyTypeResource::collection(BodyType::orderBy('name')->get())->response();
     }
 
+    public function driveTypes(): JsonResponse
+    {
+        return DriveTypeResource::collection(DriveType::orderBy('name')->get())->response();
+    }
+
     public function colors(): JsonResponse
     {
         return ColorResource::collection(Color::orderBy('name')->get())->response();
@@ -80,6 +87,7 @@ class ReferenceDataController extends Controller
             'fuel_types' => FuelTypeResource::collection(FuelType::orderBy('name')->get()),
             'transmissions' => TransmissionResource::collection(Transmission::orderBy('name')->get()),
             'body_types' => BodyTypeResource::collection(BodyType::orderBy('name')->get()),
+            'drive_types' => DriveTypeResource::collection(DriveType::orderBy('name')->get()),
             'features' => FeatureResource::collection(Feature::orderBy('name')->get()),
         ]);
     }

@@ -29,6 +29,12 @@ class ListingController extends Controller implements HasMiddleware
         return ListingResource::collection($listings)->response();
     }
 
+    public function count(Request $request): JsonResponse
+    {
+        $count = $this->listingService->getAllCount($request);
+        return response()->json(['count' => $count]);
+    }
+
     public function store(StoreListingRequest $request): JsonResponse
     {
         $listing = $this->listingService->create($request->validated());
@@ -39,6 +45,7 @@ class ListingController extends Controller implements HasMiddleware
             'fuelType',
             'transmission',
             'bodyType',
+            'driveType',
             'exteriorColor',
             'interiorColor',
             'images',
@@ -57,6 +64,7 @@ class ListingController extends Controller implements HasMiddleware
             'fuelType',
             'transmission',
             'bodyType',
+            'driveType',
             'exteriorColor',
             'interiorColor',
             'images',
@@ -76,6 +84,7 @@ class ListingController extends Controller implements HasMiddleware
             'fuelType',
             'transmission',
             'bodyType',
+            'driveType',
             'exteriorColor',
             'interiorColor',
             'images',
