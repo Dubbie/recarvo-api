@@ -15,7 +15,8 @@ class Brand extends Model
     protected $fillable = [
         'name',
         'slug',
-        'is_rare'
+        'is_rare',
+        'external_id'
     ];
 
     protected $casts = [

@@ -16,6 +16,7 @@ return new class extends Migration
             $table->string('name')->unique();
             $table->string('slug')->unique();
             $table->boolean('is_rare')->default(false);
+            $table->string('external_id')->nullable();
             $table->timestamps();
         });
     }

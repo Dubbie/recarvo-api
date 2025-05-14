@@ -39,7 +39,7 @@ class ListingFactory extends Factory
             $currencies[$selectedCurrency]['max']
         );
 
-        $brand = Brand::inRandomOrder()->first() ?? Brand::factory()->create();
+        $brand = Brand::where('is_rare', false)->inRandomOrder()->first() ?? Brand::factory()->create();
         $carModel = CarModel::where('brand_id', $brand->id)->inRandomOrder()->first() ?? CarModel::factory(['brand_id' => $brand])->create();
 
         $title = $brand->name . ' ' . $carModel->name;
@@ -52,7 +52,7 @@ class ListingFactory extends Factory
             // Generate something believeable
             $trim = $this->faker->randomElement(['GT', 'Sport', 'LX', 'EX', 'ELX', 'GTI', 'RS', 'S']);
             $valveCount = $this->faker->randomElement([8, 16]);
-            $carVersion = sprintf('%s %s %s', $engineDisplacement, $trim, $valveCount);
+            $carVersion = sprintf('%s %s %sv', $engineDisplacement, $trim, $valveCount);
         }
 
         $firstRegYear = $this->faker->numberBetween(2000, now()->year);
@@ -61,12 +61,13 @@ class ListingFactory extends Factory
             $this->faker->numberBetween(1, 12);
         $isNew = $this->faker->boolean(10);
         $wasDamaged = $isNew ? false : $this->faker->boolean(10);
+        $user = User::inRandomOrder()->first() ?? User::factory()->create();
 
         return [
-            'user_id' => User::factory(),
+            'user_id' => $user->id,
             'title' => $title,
             'car_version' => $carVersion,
-            'description' => $this->faker->paragraphs(3, true),
+            'description' => $this->faker->realText(),
             'price_amount' => $priceAmount,
             'currency_code' => $selectedCurrency,
             'first_registration_year' => $firstRegYear,
@@ -81,8 +82,8 @@ class ListingFactory extends Factory
             'gear_count' => $this->faker->randomElement([null, 5, 6]),
             'location_city' => $this->faker->city,
             'location_region' => $this->faker->state,
-            'location_country_code' => 'US',
-            'status' => $this->faker->randomElement(['available', 'draft']),
+            'location_country_code' => 'HU',
+            'status' => 'available',
             'contact_phone' => $this->faker->phoneNumber,
             'contact_email' => $this->faker->email,
             'brand_id' => $brand,

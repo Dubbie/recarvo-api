@@ -19,7 +19,7 @@ class ListingImageFactory extends Factory
     {
         return [
             'listing_id' => Listing::factory(),
-            'image_path' => 'seed_images/' . $this->faker->image('public/storage/seed_images', 640, 480, 'transport', false),
+            'image_path' => 'seed_images/' . $this->faker->numberBetween(1, 6) . '.jpg',
             'is_primary' => false, // Handle primary separately or in a state
             'order' => $this->faker->numberBetween(0, 5),
             'alt_text' => $this->faker->sentence,

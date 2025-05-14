@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignId('brand_id')->constrained()->cascadeOnDelete();
             $table->string('name');
             $table->string('slug');
+            $table->boolean('is_rare')->default(false);
             $table->timestamps();
 
             $table->unique(['brand_id', 'name']);

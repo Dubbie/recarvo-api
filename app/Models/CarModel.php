@@ -17,6 +17,7 @@ class CarModel extends Model
         'brand_id',
         'name',
         'slug',
+        'is_rare',
     ];
 
     public function brand(): BelongsTo
