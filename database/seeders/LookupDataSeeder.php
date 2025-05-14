@@ -20,10 +20,9 @@ class LookupDataSeeder extends Seeder
      */
     public function run(): void
     {
-        $brandsData = ['Toyota', 'Honda', 'Ford', 'BMW', 'Mercedes-Benz', 'Audi', 'Volkswagen', 'Nissan', 'Mazda', 'Subaru'];
-        foreach ($brandsData as $name) {
-            Brand::firstOrCreate(['slug' => Str::slug($name)], ['name' => $name]);
-        }
+        $this->call([
+            BrandSeeder::class
+        ]);
 
         $modelsData = [
             'Toyota' => ['Camry', 'Corolla', 'RAV4', 'Highlander', 'Tacoma'],

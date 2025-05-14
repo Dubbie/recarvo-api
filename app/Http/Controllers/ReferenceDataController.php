@@ -28,11 +28,19 @@ class ReferenceDataController extends Controller
     public function brands(Request $request): JsonResponse
     {
         $query = Brand::query()->orderBy('name');
+
         if ($request->boolean('with_models_count')) {
             $query->withCount('carModels');
         }
         if ($request->boolean('with_models')) {
             $query->with('carModels'); // Careful with N+1 if not paginated or limited
+        }
+
+        // Rare
+        if ($request->boolean('with_rare_brands')) {
+            $query->where('is_rare', true);
+        } else {
+            $query->where('is_rare', false);
         }
         return BrandResource::collection($query->get())->response();
     }

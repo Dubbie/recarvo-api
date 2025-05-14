@@ -15,6 +15,11 @@ class Brand extends Model
     protected $fillable = [
         'name',
         'slug',
+        'is_rare'
+    ];
+
+    protected $casts = [
+        'is_rare' => 'boolean'
     ];
 
     public function carModels(): HasMany

@@ -1,0 +1,918 @@
+[
+    {
+        "name": "ABARTH",
+        "is_rare": false
+    },
+    {
+        "name": "AC",
+        "is_rare": true
+    },
+    {
+        "name": "ACURA",
+        "is_rare": true
+    },
+    {
+        "name": "AIWAYS",
+        "is_rare": true
+    },
+    {
+        "name": "AIXAM",
+        "is_rare": true
+    },
+    {
+        "name": "ALFA ROMEO",
+        "is_rare": false
+    },
+    {
+        "name": "ALPINA",
+        "is_rare": true
+    },
+    {
+        "name": "ALPINE",
+        "is_rare": true
+    },
+    {
+        "name": "ANCHI",
+        "is_rare": true
+    },
+    {
+        "name": "ANFINI",
+        "is_rare": true
+    },
+    {
+        "name": "ARIEL",
+        "is_rare": true
+    },
+    {
+        "name": "ARO",
+        "is_rare": true
+    },
+    {
+        "name": "ASTON MARTIN",
+        "is_rare": true
+    },
+    {
+        "name": "AUDI",
+        "is_rare": false
+    },
+    {
+        "name": "AUSTIN",
+        "is_rare": true
+    },
+    {
+        "name": "AUSTIN-HEALEY",
+        "is_rare": true
+    },
+    {
+        "name": "AUTO UNION",
+        "is_rare": true
+    },
+    {
+        "name": "AUTOBIANCHI",
+        "is_rare": true
+    },
+    {
+        "name": "AVIA",
+        "is_rare": true
+    },
+    {
+        "name": "BAJAJ TEMPO",
+        "is_rare": true
+    },
+    {
+        "name": "BAOLONG",
+        "is_rare": true
+    },
+    {
+        "name": "BARKAS",
+        "is_rare": true
+    },
+    {
+        "name": "BAW",
+        "is_rare": true
+    },
+    {
+        "name": "BEDFORD",
+        "is_rare": true
+    },
+    {
+        "name": "BEIJING BENZ (BBDC)",
+        "is_rare": true
+    },
+    {
+        "name": "BEIJING HYUNDAI",
+        "is_rare": true
+    },
+    {
+        "name": "BEIJING JEEP (BJC)",
+        "is_rare": true
+    },
+    {
+        "name": "BENTLEY",
+        "is_rare": false
+    },
+    {
+        "name": "BERTONE",
+        "is_rare": true
+    },
+    {
+        "name": "BITTER",
+        "is_rare": true
+    },
+    {
+        "name": "BMW",
+        "is_rare": false
+    },
+    {
+        "name": "BOND",
+        "is_rare": true
+    },
+    {
+        "name": "BORGWARD",
+        "is_rare": true
+    },
+    {
+        "name": "BRISTOL",
+        "is_rare": true
+    },
+    {
+        "name": "BUGATTI",
+        "is_rare": true
+    },
+    {
+        "name": "BUICK",
+        "is_rare": true
+    },
+    {
+        "name": "BYD",
+        "is_rare": false
+    },
+    {
+        "name": "CADILLAC",
+        "is_rare": false
+    },
+    {
+        "name": "CALLAWAY",
+        "is_rare": true
+    },
+    {
+        "name": "CARBODIES",
+        "is_rare": true
+    },
+    {
+        "name": "CATERHAM",
+        "is_rare": true
+    },
+    {
+        "name": "CHANG FENG",
+        "is_rare": true
+    },
+    {
+        "name": "CHANGAN (CHANA)",
+        "is_rare": true
+    },
+    {
+        "name": "CHANGAN FORD MAZDA",
+        "is_rare": true
+    },
+    {
+        "name": "CHANGAN SUZUKI",
+        "is_rare": true
+    },
+    {
+        "name": "CHANGHE",
+        "is_rare": true
+    },
+    {
+        "name": "CHECKER",
+        "is_rare": true
+    },
+    {
+        "name": "CHENGLONG",
+        "is_rare": true
+    },
+    {
+        "name": "CHERY",
+        "is_rare": true
+    },
+    {
+        "name": "CHEVROLET",
+        "is_rare": false
+    },
+    {
+        "name": "CHRYSLER",
+        "is_rare": false
+    },
+    {
+        "name": "CITROËN",
+        "is_rare": false
+    },
+    {
+        "name": "CUPRA",
+        "is_rare": false
+    },
+    {
+        "name": "DACIA",
+        "is_rare": false
+    },
+    {
+        "name": "DADI",
+        "is_rare": true
+    },
+    {
+        "name": "DAEWOO",
+        "is_rare": false
+    },
+    {
+        "name": "DAF",
+        "is_rare": true
+    },
+    {
+        "name": "DAIHATSU",
+        "is_rare": false
+    },
+    {
+        "name": "DAIMLER",
+        "is_rare": true
+    },
+    {
+        "name": "DALLAS",
+        "is_rare": true
+    },
+    {
+        "name": "DE LOREAN",
+        "is_rare": true
+    },
+    {
+        "name": "DE TOMASO",
+        "is_rare": true
+    },
+    {
+        "name": "DODGE",
+        "is_rare": true
+    },
+    {
+        "name": "DONGFENG (DFSK)",
+        "is_rare": true
+    },
+    {
+        "name": "DS",
+        "is_rare": false
+    },
+    {
+        "name": "ETSONG",
+        "is_rare": true
+    },
+    {
+        "name": "EUNOS",
+        "is_rare": true
+    },
+    {
+        "name": "FAW TOYOTA",
+        "is_rare": true
+    },
+    {
+        "name": "FAW-AUDI",
+        "is_rare": true
+    },
+    {
+        "name": "FAW-VW",
+        "is_rare": true
+    },
+    {
+        "name": "FENGSHEN",
+        "is_rare": true
+    },
+    {
+        "name": "FERRARI",
+        "is_rare": true
+    },
+    {
+        "name": "FIAT",
+        "is_rare": false
+    },
+    {
+        "name": "FISKER",
+        "is_rare": true
+    },
+    {
+        "name": "FORD",
+        "is_rare": false
+    },
+    {
+        "name": "FORD ASIA / OZEANIA",
+        "is_rare": true
+    },
+    {
+        "name": "FORD OTOSAN",
+        "is_rare": true
+    },
+    {
+        "name": "FORD USA",
+        "is_rare": false
+    },
+    {
+        "name": "FORTA",
+        "is_rare": true
+    },
+    {
+        "name": "FOTON",
+        "is_rare": true
+    },
+    {
+        "name": "FSO (Polski Fiat)",
+        "is_rare": false
+    },
+    {
+        "name": "FUQI",
+        "is_rare": true
+    },
+    {
+        "name": "GAZ",
+        "is_rare": false
+    },
+    {
+        "name": "GEELY",
+        "is_rare": true
+    },
+    {
+        "name": "GEO",
+        "is_rare": true
+    },
+    {
+        "name": "GINETTA",
+        "is_rare": true
+    },
+    {
+        "name": "GLAS",
+        "is_rare": true
+    },
+    {
+        "name": "GMC",
+        "is_rare": true
+    },
+    {
+        "name": "GOLDEN DRAGON",
+        "is_rare": true
+    },
+    {
+        "name": "GONOW",
+        "is_rare": true
+    },
+    {
+        "name": "GREAT WALL",
+        "is_rare": true
+    },
+    {
+        "name": "GUANGZHOU HONDA",
+        "is_rare": true
+    },
+    {
+        "name": "GUANGZHOU TOYOTA",
+        "is_rare": true
+    },
+    {
+        "name": "HAFEI",
+        "is_rare": true
+    },
+    {
+        "name": "HAIMA",
+        "is_rare": true
+    },
+    {
+        "name": "HAINAN MAZDA",
+        "is_rare": true
+    },
+    {
+        "name": "HANJIANG",
+        "is_rare": true
+    },
+    {
+        "name": "HARBIN",
+        "is_rare": true
+    },
+    {
+        "name": "HINDUSTAN",
+        "is_rare": true
+    },
+    {
+        "name": "HOBBYCAR",
+        "is_rare": true
+    },
+    {
+        "name": "HOLDEN",
+        "is_rare": true
+    },
+    {
+        "name": "HONDA",
+        "is_rare": false
+    },
+    {
+        "name": "HONGQI",
+        "is_rare": true
+    },
+    {
+        "name": "HUALI",
+        "is_rare": true
+    },
+    {
+        "name": "HUATAI HYUNDAI",
+        "is_rare": true
+    },
+    {
+        "name": "HUMMER",
+        "is_rare": false
+    },
+    {
+        "name": "HYUNDAI",
+        "is_rare": false
+    },
+    {
+        "name": "INDIGO",
+        "is_rare": true
+    },
+    {
+        "name": "INEOS",
+        "is_rare": false
+    },
+    {
+        "name": "INFINITI",
+        "is_rare": false
+    },
+    {
+        "name": "INNOCENTI",
+        "is_rare": true
+    },
+    {
+        "name": "IRMSCHER",
+        "is_rare": true
+    },
+    {
+        "name": "ISDERA",
+        "is_rare": true
+    },
+    {
+        "name": "ISH",
+        "is_rare": true
+    },
+    {
+        "name": "ISUZU",
+        "is_rare": false
+    },
+    {
+        "name": "IVECO",
+        "is_rare": false
+    },
+    {
+        "name": "JAGUAR",
+        "is_rare": false
+    },
+    {
+        "name": "JEEP",
+        "is_rare": false
+    },
+    {
+        "name": "JENSEN",
+        "is_rare": true
+    },
+    {
+        "name": "JILIN JIABAO",
+        "is_rare": true
+    },
+    {
+        "name": "JMC",
+        "is_rare": true
+    },
+    {
+        "name": "KIA",
+        "is_rare": false
+    },
+    {
+        "name": "KTM",
+        "is_rare": true
+    },
+    {
+        "name": "LADA",
+        "is_rare": false
+    },
+    {
+        "name": "LAMBORGHINI",
+        "is_rare": true
+    },
+    {
+        "name": "LANCIA",
+        "is_rare": false
+    },
+    {
+        "name": "LAND ROVER",
+        "is_rare": false
+    },
+    {
+        "name": "LANDWIND",
+        "is_rare": true
+    },
+    {
+        "name": "LDV",
+        "is_rare": true
+    },
+    {
+        "name": "LEXUS",
+        "is_rare": false
+    },
+    {
+        "name": "LIFAN",
+        "is_rare": true
+    },
+    {
+        "name": "LIGIER",
+        "is_rare": true
+    },
+    {
+        "name": "LINCOLN",
+        "is_rare": true
+    },
+    {
+        "name": "LOTUS",
+        "is_rare": true
+    },
+    {
+        "name": "LTI",
+        "is_rare": true
+    },
+    {
+        "name": "LUCID",
+        "is_rare": true
+    },
+    {
+        "name": "MAHINDRA",
+        "is_rare": true
+    },
+    {
+        "name": "MAN",
+        "is_rare": false
+    },
+    {
+        "name": "MARCOS",
+        "is_rare": true
+    },
+    {
+        "name": "MARUTI",
+        "is_rare": false
+    },
+    {
+        "name": "MASERATI",
+        "is_rare": true
+    },
+    {
+        "name": "MAXUS",
+        "is_rare": false
+    },
+    {
+        "name": "MAYBACH",
+        "is_rare": true
+    },
+    {
+        "name": "MAZDA",
+        "is_rare": false
+    },
+    {
+        "name": "MCLAREN",
+        "is_rare": true
+    },
+    {
+        "name": "MEGA",
+        "is_rare": true
+    },
+    {
+        "name": "MERCEDES-BENZ",
+        "is_rare": false
+    },
+    {
+        "name": "METROCAB",
+        "is_rare": true
+    },
+    {
+        "name": "MG",
+        "is_rare": false
+    },
+    {
+        "name": "MIDDLEBRIDGE",
+        "is_rare": true
+    },
+    {
+        "name": "MINI",
+        "is_rare": false
+    },
+    {
+        "name": "MITSUBISHI",
+        "is_rare": false
+    },
+    {
+        "name": "MITSUOKA",
+        "is_rare": true
+    },
+    {
+        "name": "MORGAN",
+        "is_rare": true
+    },
+    {
+        "name": "MORRIS",
+        "is_rare": true
+    },
+    {
+        "name": "MOSKVICH",
+        "is_rare": true
+    },
+    {
+        "name": "NANJING FIAT",
+        "is_rare": true
+    },
+    {
+        "name": "NIO",
+        "is_rare": true
+    },
+    {
+        "name": "NISSAN",
+        "is_rare": false
+    },
+    {
+        "name": "NSU",
+        "is_rare": true
+    },
+    {
+        "name": "OLDSMOBILE",
+        "is_rare": true
+    },
+    {
+        "name": "OLTCIT",
+        "is_rare": true
+    },
+    {
+        "name": "OMODA",
+        "is_rare": false
+    },
+    {
+        "name": "OPEL",
+        "is_rare": false
+    },
+    {
+        "name": "OSCA",
+        "is_rare": true
+    },
+    {
+        "name": "PANOZ",
+        "is_rare": true
+    },
+    {
+        "name": "PANTHER",
+        "is_rare": true
+    },
+    {
+        "name": "PAYKAN",
+        "is_rare": true
+    },
+    {
+        "name": "PEUGEOT",
+        "is_rare": false
+    },
+    {
+        "name": "PIAGGIO",
+        "is_rare": true
+    },
+    {
+        "name": "PININFARINA",
+        "is_rare": true
+    },
+    {
+        "name": "PLYMOUTH",
+        "is_rare": true
+    },
+    {
+        "name": "POLARSUN AUTOMOBILE",
+        "is_rare": true
+    },
+    {
+        "name": "POLESTAR",
+        "is_rare": true
+    },
+    {
+        "name": "PONTIAC",
+        "is_rare": true
+    },
+    {
+        "name": "PORSCHE",
+        "is_rare": false
+    },
+    {
+        "name": "PREMIER",
+        "is_rare": true
+    },
+    {
+        "name": "PROTON",
+        "is_rare": true
+    },
+    {
+        "name": "PUCH",
+        "is_rare": true
+    },
+    {
+        "name": "QINGLING MOTORS",
+        "is_rare": true
+    },
+    {
+        "name": "RANGER",
+        "is_rare": true
+    },
+    {
+        "name": "RAYTON FISSORE",
+        "is_rare": true
+    },
+    {
+        "name": "RELIANT",
+        "is_rare": true
+    },
+    {
+        "name": "RENAULT",
+        "is_rare": false
+    },
+    {
+        "name": "RENAULT TRUCKS",
+        "is_rare": false
+    },
+    {
+        "name": "RILEY",
+        "is_rare": true
+    },
+    {
+        "name": "ROLLS-ROYCE",
+        "is_rare": false
+    },
+    {
+        "name": "ROVER",
+        "is_rare": false
+    },
+    {
+        "name": "SAAB",
+        "is_rare": false
+    },
+    {
+        "name": "SANTANA",
+        "is_rare": true
+    },
+    {
+        "name": "SEAT",
+        "is_rare": false
+    },
+    {
+        "name": "SHANGHAI GM",
+        "is_rare": true
+    },
+    {
+        "name": "SHANGHAI MAPLE",
+        "is_rare": true
+    },
+    {
+        "name": "SHELBY",
+        "is_rare": true
+    },
+    {
+        "name": "SHUANGHUAN AUTO",
+        "is_rare": true
+    },
+    {
+        "name": "SIPANI",
+        "is_rare": true
+    },
+    {
+        "name": "SKODA",
+        "is_rare": false
+    },
+    {
+        "name": "SMART",
+        "is_rare": false
+    },
+    {
+        "name": "SPECTRE",
+        "is_rare": true
+    },
+    {
+        "name": "SSANGYONG",
+        "is_rare": false
+    },
+    {
+        "name": "STANDARD",
+        "is_rare": true
+    },
+    {
+        "name": "SUBARU",
+        "is_rare": false
+    },
+    {
+        "name": "SUZUKI",
+        "is_rare": false
+    },
+    {
+        "name": "SVW",
+        "is_rare": true
+    },
+    {
+        "name": "TALBOT",
+        "is_rare": true
+    },
+    {
+        "name": "TATA",
+        "is_rare": true
+    },
+    {
+        "name": "TAVRIA (ZAZ)",
+        "is_rare": true
+    },
+    {
+        "name": "TESLA",
+        "is_rare": false
+    },
+    {
+        "name": "THINK",
+        "is_rare": true
+    },
+    {
+        "name": "TOYOTA",
+        "is_rare": false
+    },
+    {
+        "name": "TRABANT",
+        "is_rare": false
+    },
+    {
+        "name": "TRIUMPH",
+        "is_rare": true
+    },
+    {
+        "name": "TVR",
+        "is_rare": true
+    },
+    {
+        "name": "UAZ",
+        "is_rare": true
+    },
+    {
+        "name": "UMM",
+        "is_rare": true
+    },
+    {
+        "name": "VAUXHALL",
+        "is_rare": true
+    },
+    {
+        "name": "VECTOR",
+        "is_rare": true
+    },
+    {
+        "name": "VOLKSWAGEN",
+        "is_rare": false
+    },
+    {
+        "name": "VOLVO",
+        "is_rare": false
+    },
+    {
+        "name": "WARTBURG",
+        "is_rare": false
+    },
+    {
+        "name": "WESTFIELD",
+        "is_rare": true
+    },
+    {
+        "name": "WIESMANN",
+        "is_rare": true
+    },
+    {
+        "name": "WOLSELEY",
+        "is_rare": true
+    },
+    {
+        "name": "WULING",
+        "is_rare": true
+    },
+    {
+        "name": "XIALI",
+        "is_rare": true
+    },
+    {
+        "name": "YULON",
+        "is_rare": true
+    },
+    {
+        "name": "ZASTAVA",
+        "is_rare": true
+    },
+    {
+        "name": "ZHENGZHOU NISSAN",
+        "is_rare": true
+    },
+    {
+        "name": "ZHONGXING",
+        "is_rare": true
+    }
+]
