@@ -10,6 +10,7 @@ use App\Models\FuelType;
 use App\Models\Transmission;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Facades\Log;
 
 /**
  * @extends \Illuminate\Database\Eloquent\Factories\Factory<\App\Models\Listing>
@@ -24,9 +25,9 @@ class ListingFactory extends Factory
     public function definition(): array
     {
         $currencies = [
-            'USD' => ['min' => 500000, 'max' => 10000000],   // $5,000.00 to $100,000.00
-            'EUR' => ['min' => 450000, 'max' => 9000000],    // €4,500.00 to €90,000.00
-            'HUF' => ['min' => 200000, 'max' => 90000000],   // 1,500,000 HUF to 30,000,000 HUF (as integers)
+            'USD' => ['min' => 500000, 'max' => 10000000],
+            'EUR' => ['min' => 450000, 'max' => 9000000],
+            'HUF' => ['min' => 200000, 'max' => 30000000],
         ];
         $selectedCurrency = $this->faker->randomElement(array_keys($currencies));
         $priceAmount = $this->faker->numberBetween(
@@ -59,7 +60,7 @@ class ListingFactory extends Factory
             'year' => $this->faker->numberBetween(2000, now()->year),
             'mileage' => $this->faker->numberBetween(1000, 200000),
             'vin' => $this->faker->unique()->bothify('?#?#?#?#?#?#?#?#?'), // Simple VIN
-            'engine_displacement' => $this->faker->randomElement(['1.6L', '2.0L', '2.5L', '3.0L V6', '5.0L V8']),
+            'engine_displacement' => $this->faker->randomElement(['1599', '1999', '2499', '2999', '4999']),
             'horsepower' => $this->faker->numberBetween(90, 500),
             'number_of_doors' => $this->faker->randomElement([2, 4, 5]),
             'number_of_seats' => $this->faker->randomElement([2, 4, 5, 7]),

@@ -11,6 +11,7 @@ use Illuminate\Support\Str;
 use App\Models\ListingImage;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Log;
 
 class ListingService
 {
@@ -108,8 +109,23 @@ class ListingService
         // Sorting
         $sortBy = $request->input('sort_by', 'published_at');
         $sortDirection = $request->input('sort_direction', 'desc');
-        if (in_array($sortBy, ['published_at', 'price_amount', 'year', 'mileage', 'created_at', 'title'])) {
-            $query->orderBy($sortBy, $sortDirection);
+        if (in_array($sortBy, ['published_at', 'price_amount', 'price_approx', 'year', 'mileage', 'created_at', 'title'])) {
+            if ($sortBy === 'price_approx') {
+                $ratesConfig = config('currency.rates_to_base');
+                $divisorsConfig = config('currency.smallest_unit_divisors');
+                $sqlCases = [];
+                foreach ($ratesConfig as $code => $rate) {
+                    $divisor = $divisorsConfig[$code] ?? 100;
+                    $sqlCases[] = "WHEN listings.currency_code = '{$code}' THEN (listings.price_amount / {$divisor}) * {$rate}";
+                }
+                $orderByExpression = "CASE " . implode(" ", $sqlCases) . " ELSE listings.price_amount END";
+
+                Log::info($orderByExpression);
+
+                $query->orderByRaw($orderByExpression . ' ' . $sortDirection);
+            } else {
+                $query->orderBy($sortBy, $sortDirection);
+            }
         }
 
         return $query->paginate($request->input('per_page', 15));
@@ -300,11 +316,7 @@ class ListingService
     // Helper for price conversion
     private function convertToSmallestUnit($amount, $currencyCode)
     {
-        $multipliers = [
-            'USD' => 100,
-            'EUR' => 100,
-            'HUF' => 1,
-        ];
+        $multipliers = config('currency.smallest_unit_divisors');
         $multiplier = $multipliers[strtoupper($currencyCode)] ?? 100;
         return round($amount * $multiplier);
     }

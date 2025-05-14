@@ -121,16 +121,10 @@ class Listing extends Model
             return null;
         }
 
-        $divisor = 100;
-        $decimals = 0;
-
-        if ($this->currency_code === 'HUF') {
-            $divisor = 1;
-        }
-
+        $divisor = config('currency.smallest_unit_divisors')[strtoupper($this->currency_code)] ?? 100;
         $amount = $this->price_amount / $divisor;
 
-        return number_format($amount, $decimals, '.',  ' ');
+        return number_format($amount, 0, '.',  ' ');
     }
 
     /**
