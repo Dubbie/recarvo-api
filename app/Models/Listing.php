@@ -122,22 +122,15 @@ class Listing extends Model
         }
 
         $divisor = 100;
-        $decimals = 2;
+        $decimals = 0;
 
-        // Example: Adjust for HUF if price_amount stores Forints directly
         if ($this->currency_code === 'HUF') {
             $divisor = 1;
-            $decimals = 0;
-
-            return number_format($this->price_amount, $decimals, '.',  ' ') . ' Ft';
         }
 
-        try {
-            $formatter = new NumberFormatter(App::getLocale(), NumberFormatter::CURRENCY);
-            return $formatter->formatCurrency($this->price_amount / $divisor, $this->currency_code);
-        } catch (\Exception $e) {
-            return number_format($this->price_amount / $divisor, $decimals) . ' ' . $this->currency_code;
-        }
+        $amount = $this->price_amount / $divisor;
+
+        return number_format($amount, $decimals, '.',  ' ');
     }
 
     /**
