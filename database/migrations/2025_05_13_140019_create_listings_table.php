@@ -15,6 +15,7 @@ return new class extends Migration
             $table->id();
             $table->foreignId('user_id')->constrained()->onDelete('cascade');
             $table->string('title');
+            $table->string('car_version')->nullable();
             $table->text('description')->nullable();
             $table->unsignedBigInteger('price_amount');
             $table->char('currency_code', 3)->default('HUF'); //ISO 4217 currency code

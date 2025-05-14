@@ -23,10 +23,10 @@ class ListingFactory extends Factory
      */
     public function definition(): array
     {
-        $currencies = [ // Define supported currencies and typical price ranges (in smallest unit)
+        $currencies = [
             'USD' => ['min' => 500000, 'max' => 10000000],   // $5,000.00 to $100,000.00
             'EUR' => ['min' => 450000, 'max' => 9000000],    // €4,500.00 to €90,000.00
-            'HUF' => ['min' => 200000, 'max' => 90000000], // 1,500,000 HUF to 30,000,000 HUF (as integers)
+            'HUF' => ['min' => 200000, 'max' => 90000000],   // 1,500,000 HUF to 30,000,000 HUF (as integers)
         ];
         $selectedCurrency = $this->faker->randomElement(array_keys($currencies));
         $priceAmount = $this->faker->numberBetween(
@@ -34,9 +34,25 @@ class ListingFactory extends Factory
             $currencies[$selectedCurrency]['max']
         );
 
+        $brand = Brand::inRandomOrder()->first() ?? Brand::factory();
+        $carModel = CarModel::where('brand_id', $brand->id)->inRandomOrder()->first() ?? CarModel::factory(['brand_id' => $brand])->create();
+
+        $title = $brand->name . ' ' . $carModel->name;
+        $hasVersion = $this->faker->randomElement([true, false]);
+        $carVersion = null;
+
+        if ($hasVersion) {
+            // Generate something believeable
+            $engine = $this->faker->randomElement(['1.6L', '2.0', '2.5', '3.0', '5.0']);
+            $trim = $this->faker->randomElement(['GT', 'Sport', 'LX', 'EX', 'ELX', 'GTI', 'RS', 'S']);
+            $valveCount = $this->faker->randomElement([8, 16]);
+            $carVersion = sprintf('%s %s %s', $engine, $trim, $valveCount);
+        }
+
         return [
             'user_id' => User::factory(),
-            'title' => $this->faker->sentence(5),
+            'title' => $title,
+            'car_version' => $carVersion,
             'description' => $this->faker->paragraphs(3, true),
             'price_amount' => $priceAmount,
             'currency_code' => $selectedCurrency,
@@ -54,10 +70,8 @@ class ListingFactory extends Factory
             'status' => $this->faker->randomElement(['available', 'draft']),
             'contact_phone' => $this->faker->phoneNumber,
             'contact_email' => $this->faker->email,
-            'brand_id' => Brand::inRandomOrder()->first()?->id ?? Brand::factory(),
-            'car_model_id' => function (array $attributes) { // Ensure model belongs to brand
-                return CarModel::where('brand_id', $attributes['brand_id'])->inRandomOrder()->first()?->id ?? CarModel::factory(['brand_id' => $attributes['brand_id']]);
-            },
+            'brand_id' => $brand,
+            'car_model_id' => $carModel,
             'fuel_type_id' => FuelType::inRandomOrder()->first()?->id ?? FuelType::factory(),
             'transmission_id' => Transmission::inRandomOrder()->first()?->id ?? Transmission::factory(),
             'body_type_id' => BodyType::inRandomOrder()->first()?->id ?? BodyType::factory(),

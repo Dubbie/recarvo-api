@@ -19,6 +19,7 @@ class Listing extends Model
     protected $fillable = [
         'user_id',
         'title',
+        'car_version',
         'description',
         'price_amount',
         'currency_code',
