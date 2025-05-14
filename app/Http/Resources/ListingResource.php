@@ -21,6 +21,7 @@ class ListingResource extends JsonResource
         return [
             'id' => $this->id,
             'title' => $this->title,
+            'car_version' => $this->car_version,
             'description' => $this->description,
             'price_amount' => $this->price_amount,
             'currency_code' => $this->currency_code,
