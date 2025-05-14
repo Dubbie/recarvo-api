@@ -127,6 +127,8 @@ class Listing extends Model
         if ($this->currency_code === 'HUF') {
             $divisor = 1;
             $decimals = 0;
+
+            return number_format($this->price_amount, $decimals, '.',  ' ') . ' Ft';
         }
 
         try {
